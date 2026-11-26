@@ -1,0 +1,60 @@
+# =====================================================================
+# Sprint 2 — Baixa do atendimento de campo
+# ---------------------------------------------------------------------
+# PREMISSAS DO GRUPO para o protótipo. Preços, limites e aprovadores
+# devem ser validados com a Motiva. Tudo aqui pode ser mudado sem mexer
+# no código.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Alçada de aprovação (regra de decisão)
+# Toda baixa passa pelo SUPERVISOR. Vai TAMBÉM para a ENGENHARIA quando:
+#   - o custo estimado do atendimento passa do limite abaixo; ou
+#   - a categoria mexe com estrutura de segurança da via; ou
+#   - a faixa ficou interditada por muitas horas.
+# ---------------------------------------------------------------------
+alcada:
+  limite_custo_supervisor: 5000        # R$
+  categorias_exigem_engenharia:
+    - DISPOSITIVOS_SEGURANCA
+  horas_interdicao_exigem_engenharia: 4  # interdição de faixa acima disso
+
+# ---------------------------------------------------------------------
+# Custo de referência (premissa) — usado só para decidir a alçada
+# ---------------------------------------------------------------------
+custo_hora_equipe: 380                 # R$ por hora de equipe em campo
+precos_materiais:                      # R$ por unidade indicada
+  MASSA_ASFALTICA_T:    {descricao: "Massa asfáltica (CBUQ)", unidade: t, preco: 650}
+  EMULSAO_L:            {descricao: "Emulsão asfáltica", unidade: L, preco: 9}
+  DEFENSA_M:            {descricao: "Defensa metálica instalada", unidade: m, preco: 420}
+  TERMINAL_DEFENSA_UN:  {descricao: "Terminal de defensa", unidade: un, preco: 1800}
+  PLACA_UN:             {descricao: "Placa de sinalização com suporte", unidade: un, preco: 900}
+  TACHA_UN:             {descricao: "Tacha / tachão refletivo", unidade: un, preco: 25}
+  PINTURA_M2:           {descricao: "Pintura de faixa", unidade: m², preco: 45}
+  LUMINARIA_UN:         {descricao: "Luminária LED", unidade: un, preco: 1200}
+  LAMPADA_UN:           {descricao: "Lâmpada / reator", unidade: un, preco: 180}
+  CABO_M:               {descricao: "Cabo elétrico", unidade: m, preco: 22}
+  TUBO_DRENAGEM_M:      {descricao: "Tubo de drenagem", unidade: m, preco: 310}
+  CONCRETO_M3:          {descricao: "Concreto", unidade: m³, preco: 750}
+  BRITA_M3:             {descricao: "Brita", unidade: m³, preco: 160}
+  OUTRO:                {descricao: "Outro material", unidade: un, preco: 0}
+
+# ---------------------------------------------------------------------
+# Verificações automáticas
+# ---------------------------------------------------------------------
+verificacoes:
+  tolerancia_km_ok: 0.5        # diferença de km aceita sem alerta
+  tolerancia_km_alerta: 2.0    # acima disto, bloqueia (local diferente)
+  confianca_minima_leitura: 0.6
+
+# ---------------------------------------------------------------------
+# Quem pode aprovar (sem login no protótipo: a pessoa escolhe o nome)
+# ---------------------------------------------------------------------
+aprovadores:
+  - {nome: "Ana Paula Souza", papel: SUPERVISOR}
+  - {nome: "Carlos Menezes", papel: SUPERVISOR}
+  - {nome: "Eng. Beatriz Lima", papel: ENGENHARIA}
+  - {nome: "Eng. Rafael Costa", papel: ENGENHARIA}
+
+# Quem recebe o relatório final, além do solicitante e da equipe responsável
+copia_relatorio_final: [CCO]

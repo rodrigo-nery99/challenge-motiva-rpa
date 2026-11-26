@@ -8,6 +8,14 @@ fastapi>=0.110
 uvicorn>=0.29
 tzdata>=2024.1  # fusos horários no Windows
 
+# Sprint 2 — baixa do atendimento em campo
+pypdf>=4.0              # texto e campos da ficha em PDF
+Pillow>=10.0            # fotos da equipe (redimensionar, EXIF)
+reportlab>=4.0          # relatório final em PDF
+jinja2>=3.1             # páginas do painel web
+python-multipart>=0.0.9 # upload de fotos e ficha no painel
+numpy>=1.26             # gerador de fotos/fichas de exemplo
+
 # testes
 pytest>=8.0
 httpx>=0.27

@@ -50,6 +50,13 @@ equipes:
   TRIAGEM_CONSERVACAO:
     nome: Triagem de Conservação (análise humana)
     email: triagem.conservacao@example.com
+  # Sprint 2 — aprovação da baixa do atendimento
+  SUPERVISAO_CONSERVACAO:
+    nome: Supervisão de Conservação (aprovação de baixas)
+    email: supervisao.conservacao@example.com
+  ENGENHARIA_CONSERVACAO:
+    nome: Engenharia de Conservação (alçada técnica)
+    email: engenharia.conservacao@example.com    
 
 # Categoria -> equipe responsável.
 # "{regional}" é substituído pela concessão do trecho (ex.: CONSERVACAO_VIAOESTE).

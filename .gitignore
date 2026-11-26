@@ -11,3 +11,6 @@ saida/*
 !saida/.gitkeep
 entrada/*
 !entrada/.gitkeep
+
+# Sprint 2
+dados/atendimentos/
