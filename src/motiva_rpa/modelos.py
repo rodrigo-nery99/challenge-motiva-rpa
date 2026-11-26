@@ -218,6 +218,10 @@ class Solicitacao:
     sla_horas: Optional[int] = None
     prazo_retorno: Optional[str] = None
 
+    # Sprint 2 — baixa do atendimento de campo
+    concluida_em: Optional[str] = None
+    sla_cumprido: Optional[bool] = None    
+
     def como_dict(self) -> dict:
         return asdict(self)
 

@@ -17,10 +17,11 @@ from pathlib import Path
 from .modelos import STATUS_ABERTOS, Solicitacao, agora
 
 COLUNAS_JSON = {"campos_faltantes", "avisos", "dados_ia", "copias", "dados_estruturados"}
-COLUNAS_BOOL = {"obstrucao_pista", "risco_imediato", "interdicao_necessaria"}
+COLUNAS_BOOL = {"obstrucao_pista", "risco_imediato", "interdicao_necessaria", "sla_cumprido"}
 
 _TIPOS_SQL = {"id": "INTEGER PRIMARY KEY AUTOINCREMENT", "confianca": "REAL", "km": "REAL", "sla_horas": "INTEGER",
-              "obstrucao_pista": "INTEGER", "risco_imediato": "INTEGER", "interdicao_necessaria": "INTEGER"}
+              "obstrucao_pista": "INTEGER", "risco_imediato": "INTEGER", "interdicao_necessaria": "INTEGER",
+              "sla_cumprido": "INTEGER"}
 
 
 def _colunas() -> list[str]:
@@ -177,6 +178,7 @@ class Repositorio:
             "resumo", "equipe_nome", "equipe_email", "prazo_retorno", "possivel_duplicata",
             "solicitante_nome", "solicitante_email", "solicitante_telefone", "tipo_solicitante",
             "equipe_origem", "campos_faltantes", "avisos", "motor_ia", "justificativa", "origem_ref",
+            "concluida_em", "sla_cumprido",
         ]
         linhas = []
         for s in reversed(self.listar(limite=100_000)):

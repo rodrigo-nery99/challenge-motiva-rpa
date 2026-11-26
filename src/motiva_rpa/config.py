@@ -56,6 +56,12 @@ class Config:
     arquivo_prompt: Path = field(default_factory=lambda: RAIZ / "prompts" / "sistema_conservacao.md")
     monitor_intervalo: int = 60
 
+    # Sprint 2 — baixa do atendimento de campo
+    config_campo: Path = field(default_factory=lambda: RAIZ / "config" / "campo.yaml")
+    pasta_atendimentos: Path = field(default_factory=lambda: RAIZ / "dados" / "atendimentos")
+    prompt_leitura_campo: Path = field(default_factory=lambda: RAIZ / "prompts" / "leitura_atendimento.md")
+    prompt_relatorio_campo: Path = field(default_factory=lambda: RAIZ / "prompts" / "relatorio_atendimento.md")    
+
     @property
     def gmail_configurado(self) -> bool:
         return bool(self.gmail_usuario and self.gmail_senha_app)
@@ -71,7 +77,9 @@ class Config:
             self.pasta_entrada / "erros",
             self.pasta_saida,
             self.pasta_saida / "emails",
+            self.pasta_saida / "relatorios",
             self.banco_dados.parent,
+            self.pasta_atendimentos,
         ):
             pasta.mkdir(parents=True, exist_ok=True)
 
@@ -100,4 +108,6 @@ def carregar_config(arquivo_env: Path | None = None) -> Config:
         cadastro_trechos=_caminho(e("CADASTRO_TRECHOS"), "dados/trechos_motiva.csv"),
         matriz_roteamento=_caminho(e("MATRIZ_ROTEAMENTO"), "config/roteamento.yaml"),
         monitor_intervalo=int(e("MONITOR_INTERVALO_SEGUNDOS", "60") or 60),
+        config_campo=_caminho(e("CONFIG_CAMPO"), "config/campo.yaml"),
+        pasta_atendimentos=_caminho(e("PASTA_ATENDIMENTOS"), "dados/atendimentos"),        
     )
