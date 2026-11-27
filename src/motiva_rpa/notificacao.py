@@ -130,7 +130,8 @@ class Notificador:
 
     # -- montagem ----------------------------------------------------------
     def _mensagem(self, tipo: str, para: str, assunto: str, texto: str, corpo_html: str,
-                  copias: list[str] | None = None, responder_para: str | None = None) -> EmailMessage:
+                  copias: list[str] | None = None, responder_para: str | None = None,
+                  anexos: list[Path] | None = None) -> EmailMessage:
         msg = EmailMessage()
         remetente = self.usuario or "robo.conservacao@example.com"
         msg["From"] = formataddr((NOME_REMETENTE, remetente))
@@ -152,6 +153,10 @@ class Notificador:
         msg["Auto-Submitted"] = "auto-generated"
         msg.set_content(texto)
         msg.add_alternative(corpo_html, subtype="html")
+        for anexo in anexos or []:
+            anexo = Path(anexo)
+            if anexo.exists():
+                msg.add_attachment(anexo.read_bytes(), maintype="application", subtype="pdf", filename=anexo.name)        
         return msg
 
     def encaminhamento(self, s: Solicitacao, d: Destino) -> EmailMessage:
@@ -229,6 +234,79 @@ class Notificador:
                               _texto(assunto, paragrafos, None, extras),
                               _html(assunto, "#475467", paragrafos, None, extras),
                               responder_para=s.solicitante_email)
+
+
+    # -- Sprint 2: baixa do atendimento de campo ---------------------------
+    @staticmethod
+    def _linhas_verificacoes(a) -> str:
+        return "\n".join(f"• [{v['severidade']}] {v['titulo']}: {v['detalhe']}" for v in a.verificacoes
+                         if v["severidade"] != "OK") or "Todas as verificações OK."
+
+    def aprovacao_pendente(self, a, s: Solicitacao, papel: str, para: str, link: str) -> EmailMessage:
+        quem = "da engenharia" if papel == "ENGENHARIA" else "do supervisor"
+        assunto = f"[{s.protocolo}] Baixa de atendimento aguardando aprovação {quem}"
+        paragrafos = [
+            f"A equipe registrou o atendimento de <strong>{html.escape(s.localizacao)}</strong> "
+            f"({html.escape(CATEGORIAS[s.categoria].split(' (')[0])}). A IA leu a ficha e as fotos e o robô "
+            "conferiu as regras. <strong>Nada é encerrado sem a sua aprovação.</strong>",
+            f"<strong>Resultado nas fotos:</strong> {html.escape(a.leitura.get('resultado_servico', '—'))} · "
+            f"<strong>Alçada:</strong> {html.escape(a.motivo_alcada)}",
+            f'Revise e decida no painel: <a href="{html.escape(link)}">{html.escape(link)}</a>',
+        ]
+        extras = [("Verificações com atenção", self._linhas_verificacoes(a)),
+                  ("Relatório gerado pela IA", a.relatorio.get("relatorio_tecnico", ""))]
+        return self._mensagem("aprovacao_pendente", para, assunto, _texto(assunto, paragrafos, None, extras),
+                              _html(assunto, "#1570ef", paragrafos, None, extras))
+
+    def pedido_evidencia(self, a, s: Solicitacao, para: str, faltando: list[str]) -> EmailMessage:
+        assunto = f"[{s.protocolo}] Baixa incompleta — envie as evidências que faltam"
+        itens = "".join(f"<br>• {html.escape(f)}" for f in faltando)
+        paragrafos = [
+            f"A baixa nº {a.id} do protocolo <strong>{s.protocolo}</strong> ({html.escape(s.localizacao)}) "
+            "não pode seguir para aprovação. Falta:" + itens,
+            "Envie de novo pelo painel ou pelo agente de voz com os arquivos completos.",
+        ]
+        return self._mensagem("pedido_evidencia", para, assunto, _texto(assunto, paragrafos),
+                              _html(assunto, "#b54708", paragrafos))
+
+    def devolucao_equipe(self, a, s: Solicitacao, para: str, aprovador: str, comentario: str) -> EmailMessage:
+        assunto = f"[{s.protocolo}] Atendimento DEVOLVIDO — retornar ao local"
+        paragrafos = [
+            f"<strong>{html.escape(aprovador)}</strong> devolveu a baixa nº {a.id} do protocolo "
+            f"<strong>{s.protocolo}</strong> ({html.escape(s.localizacao)}).",
+            f"<strong>Motivo:</strong> {html.escape(comentario)}",
+            "A solicitação continua aberta com a equipe. Depois de resolver, envie uma nova baixa com fotos.",
+        ]
+        extras = [("Verificações com atenção", self._linhas_verificacoes(a))]
+        return self._mensagem("devolucao_equipe", para, assunto, _texto(assunto, paragrafos, None, extras),
+                              _html(assunto, "#b42318", paragrafos, None, extras))
+
+    def encerramento_solicitante(self, a, s: Solicitacao, pdf: Path | None) -> EmailMessage:
+        assunto = f"[{s.protocolo}] Sua solicitação foi atendida — {s.localizacao}"
+        nome = (s.solicitante_nome or "").split(" ")[0] or "Olá"
+        paragrafos = [
+            f"{html.escape(nome)}, {html.escape(a.relatorio.get('mensagem_solicitante', ''))}",
+            f"Protocolo <strong>{s.protocolo}</strong> encerrado. O relatório do atendimento está anexo.",
+        ]
+        return self._mensagem("encerramento_solicitante", s.solicitante_email, assunto,
+                              _texto(assunto, paragrafos), _html(assunto, "#067647", paragrafos),
+                              anexos=[pdf] if pdf else None)
+
+    def encerramento_equipe(self, a, s: Solicitacao, para: str, copias: list[str], pdf: Path | None) -> EmailMessage:
+        from .regras_campo import brl
+
+        assunto = f"[{s.protocolo}] Atendimento aprovado e encerrado — {s.localizacao}"
+        aprovadores = ", ".join(f"{ap['aprovador']} ({ap['papel'].lower()})" for ap in a.aprovacoes if ap["decisao"] == "APROVADO")
+        paragrafos = [
+            f"A baixa nº {a.id} foi <strong>aprovada</strong> por {html.escape(aprovadores)} e a solicitação "
+            f"<strong>{s.protocolo}</strong> foi encerrada.",
+            f"<strong>Prazo (SLA):</strong> {'cumprido' if a.sla_cumprido else 'vencido' if a.sla_cumprido is False else 'não verificado'}"
+            f" · <strong>Custo estimado:</strong> {brl(a.custo_estimado)}",
+        ]
+        extras = [("Relatório técnico", a.relatorio.get("relatorio_tecnico", ""))]
+        return self._mensagem("encerramento_equipe", para, assunto, _texto(assunto, paragrafos, None, extras),
+                              _html(assunto, "#067647", paragrafos, None, extras), copias=copias,
+                              anexos=[pdf] if pdf else None)    
 
     # -- envio -------------------------------------------------------------
     def enviar(self, msg: EmailMessage, protocolo: str | None = None) -> str:
