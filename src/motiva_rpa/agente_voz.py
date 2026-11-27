@@ -19,6 +19,12 @@ Responses API); ``executar_ferramenta`` é o despachante que o agente chama.
 
 Também ficam expostas por HTTP em api.py (POST /voz/ferramentas/{nome}), para
 plataformas de voz que chamam webhooks.
+
+Sprint 2 — baixa do atendimento de campo:
+- ``registrar_baixa_campo``: a equipe avisa que terminou o serviço (relato + fotos/ficha do app).
+- ``consultar_baixa``: situação da baixa de um protocolo.
+- ``listar_baixas_pendentes`` e ``decidir_baixa``: para o supervisor decidir por voz
+  (bloqueios só podem ser forçados pelo painel).
 """
 
 from __future__ import annotations
@@ -36,8 +42,10 @@ _pipeline: Pipeline | None = None
 
 def configurar(pipeline: Pipeline | None) -> None:
     """Permite injetar um pipeline (testes, API)."""
-    global _pipeline
+    global _pipeline, _fluxo
     _pipeline = pipeline
+    if _fluxo is not None and pipeline is not None and _fluxo.pipeline is not pipeline:
+        _fluxo = None  # o fluxo de campo precisa usar o mesmo pipeline
 
 
 def _p() -> Pipeline:
@@ -259,6 +267,125 @@ def complementar_solicitacao(protocolo: str, informacao: str, id_chamada: str | 
         )
     return resposta
 
+# ---------------------------------------------------------------------------
+# Sprint 2 — baixa do atendimento de campo
+# ---------------------------------------------------------------------------
+
+_fluxo = None
+
+
+def configurar_campo(fluxo) -> None:
+    """Permite injetar o FluxoCampo (testes, painel web)."""
+    global _fluxo
+    _fluxo = fluxo
+
+
+def _f():
+    global _fluxo
+    if _fluxo is None:
+        from .fluxo_campo import FluxoCampo
+
+        _fluxo = FluxoCampo(_p())
+    return _fluxo
+
+
+def _fala_baixa(a, recebido: bool = True) -> str:
+    resumo = (a.relatorio or {}).get("resumo_voz", "")
+    if a.status == "PENDENTE_EVIDENCIA":
+        return (f"Registrei a baixa número {a.id} do protocolo {soletrar(a.protocolo)}, mas ela não pode ir para aprovação. "
+                f"{a.motivo_status}. Envie pelo aplicativo e me chame de novo.")
+    if a.status in ("AGUARDANDO_SUPERVISOR", "AGUARDANDO_ENGENHARIA"):
+        etapa = "do supervisor" if a.status == "AGUARDANDO_SUPERVISOR" else "da engenharia"
+        fala = (f"Recebido. {resumo} " if recebido else "") + f"A baixa número {a.id} está aguardando aprovação {etapa}"
+        if a.alcada == "SUPERVISOR_ENGENHARIA" and a.status == "AGUARDANDO_SUPERVISOR":
+            fala += " e depois da engenharia"
+        fala += "."
+        if a.bloqueios:
+            fala += f" Atenção: {len(a.bloqueios)} ponto bloqueante — " + "; ".join(v["titulo"].lower() for v in a.bloqueios) + "."
+        return fala
+    if a.status == "ENCERRADO":
+        return f"A baixa número {a.id} foi aprovada e o protocolo {soletrar(a.protocolo)} está encerrado."
+    if a.status == "DEVOLVIDO_EQUIPE":
+        return f"A baixa número {a.id} foi devolvida à equipe. {a.motivo_status}"
+    return f"A baixa número {a.id} está com status {a.status_descricao}."
+
+
+def registrar_baixa_campo(
+    protocolo: str,
+    relato: str = "",
+    fotos_antes: list[str] | None = None,
+    fotos_depois: list[str] | None = None,
+    ficha: str | None = None,
+    nome_profissional: str | None = None,
+) -> dict:
+    """A equipe avisa por voz que terminou o serviço. As fotos e a ficha chegam pelo app de campo
+    (aqui, caminhos dos arquivos recebidos); o relato falado completa a ficha."""
+    from pathlib import Path as _Path
+
+    from .modelos_campo import ErroAtendimento
+
+    arquivos = [(_Path(x), "ANTES") for x in fotos_antes or []] + [(_Path(x), "DEPOIS") for x in fotos_depois or []]
+    faltando = [str(c) for c, _ in arquivos if not c.exists()] + ([ficha] if ficha and not _Path(ficha).exists() else [])
+    if faltando:
+        return {"sucesso": False, "codigo": "ARQUIVO_NAO_RECEBIDO",
+                "mensagem_para_falar": "Não recebi um dos arquivos que você mandou. Envie de novo pelo aplicativo."}
+    try:
+        a = _f().registrar(protocolo, _Path(ficha) if ficha else None, arquivos, relato, canal="voz",
+                           enviado_por=nome_profissional)
+    except ErroAtendimento as exc:
+        falas = {
+            "PROTOCOLO_INEXISTENTE": "Não encontrei esse protocolo. Pode repetir, letra por letra?",
+            "JA_ENCERRADA": "Esse protocolo já está encerrado. Se o problema voltou, abra uma nova solicitação.",
+            "BAIXA_EM_ANDAMENTO": "Já existe uma baixa desse protocolo esperando aprovação. Aguarde a decisão do supervisor.",
+            "FORA_DA_CONSERVACAO": "Esse protocolo não é de conservação, então não tem baixa de campo.",
+        }
+        return {"sucesso": False, "codigo": exc.codigo, "erro": exc.mensagem,
+                "mensagem_para_falar": falas.get(exc.codigo, exc.mensagem)}
+    return {
+        "sucesso": True, "baixa_id": a.id, "protocolo": a.protocolo, "status": a.status,
+        "resultado_servico": a.resultado_servico, "alcada": a.alcada,
+        "bloqueios": [v["titulo"] for v in a.bloqueios], "alertas": [v["titulo"] for v in a.alertas],
+        "mensagem_para_falar": _fala_baixa(a),
+    }
+
+
+def consultar_baixa(protocolo: str) -> dict:
+    """Situação da última baixa de um protocolo."""
+    baixas = _f().repo.por_protocolo((protocolo or "").replace(" ", "").upper())
+    if not baixas:
+        return {"encontrada": False,
+                "mensagem_para_falar": "Não há baixa registrada para esse protocolo."}
+    a = baixas[0]
+    return {"encontrada": True, "baixa_id": a.id, "protocolo": a.protocolo, "status": a.status,
+            "status_descricao": a.status_descricao, "mensagem_para_falar": _fala_baixa(a, recebido=False)}
+
+
+def listar_baixas_pendentes() -> dict:
+    """Para o supervisor: baixas esperando decisão."""
+    pendentes = _f().pendentes()
+    itens = [{"baixa_id": a.id, "protocolo": a.protocolo, "status": a.status, "resultado": a.resultado_servico,
+              "bloqueios": len(a.bloqueios), "alertas": len(a.alertas)} for a in pendentes]
+    if not pendentes:
+        fala = "Não há baixas aguardando aprovação."
+    else:
+        fala = f"Há {len(pendentes)} baixa{'s' if len(pendentes) > 1 else ''} aguardando: " + "; ".join(
+            f"número {a.id}, protocolo {soletrar(a.protocolo)}" + (", com bloqueio" if a.bloqueios else "")
+            for a in pendentes[:4]) + (f"; e mais {len(pendentes) - 4}." if len(pendentes) > 4 else ".")
+    return {"total": len(itens), "baixas": itens, "mensagem_para_falar": fala}
+
+
+def decidir_baixa(baixa_id: int, aprovador: str, decisao: str, comentario: str = "") -> dict:
+    """Decisão humana por voz. Por segurança, baixas com BLOQUEIO só podem ser forçadas pelo painel."""
+    from .fluxo_campo import ErroAprovacao
+
+    try:
+        a = _f().decidir(int(baixa_id), aprovador, decisao, comentario, forcar=False)
+    except ErroAprovacao as exc:
+        fala = str(exc)
+        if "BLOQUEIO" in fala:
+            fala = "Essa baixa tem bloqueio. Para aprovar mesmo assim, decida pelo painel, com justificativa escrita."
+        return {"sucesso": False, "erro": str(exc), "mensagem_para_falar": fala}
+    return {"sucesso": True, "baixa_id": a.id, "status": a.status, "mensagem_para_falar": _fala_baixa(a, recebido=False)}
 
 # ---------------------------------------------------------------------------
 # Definições das ferramentas (formato OpenAI Realtime / Responses API)
@@ -331,11 +458,70 @@ FERRAMENTAS = [
     },
 ]
 
+
+FERRAMENTAS += [
+    {
+        "type": "function",
+        "name": "registrar_baixa_campo",
+        "description": (
+            "Sprint 2. A equipe avisa que terminou (ou tentou terminar) o serviço de um protocolo. Registra a baixa: "
+            "a IA lê a ficha e as fotos enviadas pelo app, o robô confere as regras e manda para aprovação humana. "
+            "Peça o protocolo e um resumo do que foi feito; pergunte se as fotos antes e depois já foram enviadas."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "protocolo": {"type": "string", "description": "CNS-AAAA-NNNNNN"},
+                "relato": {"type": "string", "description": "O que a equipe fez, materiais, horários e pendências, nas palavras dela."},
+                "fotos_antes": {"type": "array", "items": {"type": "string"}, "description": "Arquivos recebidos pelo app."},
+                "fotos_depois": {"type": "array", "items": {"type": "string"}, "description": "Arquivos recebidos pelo app."},
+                "ficha": {"type": "string", "description": "Ficha de atendimento (PDF ou foto) recebida pelo app."},
+                "nome_profissional": {"type": "string"},
+            },
+            "required": ["protocolo"],
+        },
+    },
+    {
+        "type": "function",
+        "name": "consultar_baixa",
+        "description": "Situação da última baixa de atendimento de um protocolo (aguardando aprovação, devolvida, encerrada).",
+        "parameters": {"type": "object", "properties": {"protocolo": {"type": "string"}}, "required": ["protocolo"]},
+    },
+    {
+        "type": "function",
+        "name": "listar_baixas_pendentes",
+        "description": "Para supervisores: lista as baixas que aguardam aprovação.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "type": "function",
+        "name": "decidir_baixa",
+        "description": (
+            "Para supervisores e engenharia: registra a decisão humana sobre uma baixa (APROVAR ou DEVOLVER). "
+            "Confirme em voz alta o número da baixa e a decisão antes de chamar. Baixas com bloqueio só pelo painel."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "baixa_id": {"type": "integer"},
+                "aprovador": {"type": "string", "description": "Nome do aprovador, como cadastrado."},
+                "decisao": {"type": "string", "enum": ["APROVAR", "DEVOLVER"]},
+                "comentario": {"type": "string", "description": "Justificativa ou motivo da devolução."},
+            },
+            "required": ["baixa_id", "aprovador", "decisao"],
+        },
+    },
+]
+
 _FUNCOES = {
     "registrar_solicitacao_conservacao": registrar_solicitacao_conservacao,
     "consultar_solicitacao": consultar_solicitacao,
     "consultar_pendencias_trecho": consultar_pendencias_trecho,
     "complementar_solicitacao": complementar_solicitacao,
+    "registrar_baixa_campo": registrar_baixa_campo,
+    "consultar_baixa": consultar_baixa,
+    "listar_baixas_pendentes": listar_baixas_pendentes,
+    "decidir_baixa": decidir_baixa,
 }
 
 
