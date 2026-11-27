@@ -11,6 +11,16 @@ Comandos principais
   avaliar     mede a IA nos casos rotulados (avaliacao/casos_rotulados.jsonl)
   voz         simula uma ligação chamando as funções do agente de voz
   api         sobe a API HTTP (http://localhost:8000/docs)
+
+Sprint 2 — baixa do atendimento de campo
+  campo-demo  cria as solicitações e registra 4 baixas de exemplo (ficha + fotos)
+  web         painel web: registrar baixa, fila de aprovação, relatório (http://localhost:8000)
+  baixa       registra a baixa de um protocolo pela linha de comando
+  aprovacoes  lista as baixas aguardando aprovação
+  decidir     aprova ou devolve uma baixa pela linha de comando
+  gerar-ficha gera ficha e fotos sintéticas para qualquer protocolo (demo ao vivo)
+  voz-campo   simula a equipe dando baixa pelo agente de voz
+  ganho       calcula a estimativa de ganho (docs/estimativa_ganho.md)  
 """
 
 from __future__ import annotations
@@ -86,7 +96,8 @@ def cmd_demo(args) -> None:
         for alvo in (cfg.banco_dados,):
             if alvo.exists():
                 alvo.unlink()
-        shutil.rmtree(cfg.pasta_saida / "emails", ignore_errors=True)
+        for pasta in (cfg.pasta_saida / "emails", cfg.pasta_saida / "relatorios", cfg.pasta_atendimentos):
+            shutil.rmtree(pasta, ignore_errors=True)
         print("Banco e e-mails de saída anteriores apagados.")
     if cfg.envio_modo == "smtp" and not cfg.envio_redirecionar_para:
         print("Atenção: ENVIO_MODO=smtp sem ENVIO_REDIRECIONAR_PARA — a demo usa endereços fictícios; "
@@ -288,6 +299,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--porta", type=int, default=8000)
     p.add_argument("--host", default="127.0.0.1")
     p.set_defaults(func=cmd_api)
+
+    from .cli_campo import registrar_comandos
+
+    registrar_comandos(sub)    
 
     args = parser.parse_args(argv)
     _log(args.verboso)
