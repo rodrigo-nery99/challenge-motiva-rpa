@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block titulo %}Baixa nº {{ a.id }}{% endblock %}
+{% block menu_aprov %}{% if papel %}ativo{% endif %}{% endblock %}
+{% block conteudo %}
+{% set l = a.leitura %}
+<h1>Baixa nº {{ a.id }} — {{ a.protocolo }} <span class="selo {{ a.status }}">{{ a.status_descricao }}</span></h1>
+<p class="sub">{{ s.localizacao }} · {{ CATEGORIAS[s.categoria] }} · recebida {{ data(a.criado_em) }} pelo canal <b>{{ a.canal }}</b>{% if a.enviado_por %} ({{ a.enviado_por }}){% endif %}</p>
+
+{% if erro %}<div class="aviso erro"><b>Ação não realizada:</b> {{ erro }}</div>{% endif %}
+{% if ok %}<div class="aviso ok">{{ ok }}</div>{% endif %}
+{% if a.status == "PENDENTE_EVIDENCIA" %}<div class="aviso erro"><b>Exceção:</b> {{ a.motivo_status }}. A equipe foi avisada para reenviar; esta baixa não entra na fila de aprovação.</div>{% endif %}
+{% for aviso in a.avisos_ia %}<div class="aviso info">{{ aviso }}</div>{% endfor %}
+
+<div class="grade g3">
+  <div>
+    <div class="cartao">
+      <h2>Fotos e ficha</h2>
+      {% if fotos or ficha %}
+      <div class="fotos">
+        {% for f in fotos %}
+        <figure>
+          <a href="/arquivos/{{ a.id }}/{{ f.i }}" target="_blank"><img src="/arquivos/{{ a.id }}/{{ f.i }}" alt="{{ f.rotulo or 'Foto' }}"></a>
+          <figcaption>
+            <b>{{ f.rotulo or "Foto" }}</b>
+            {% if f.analise %} · IA: {{ f.analise.descricao }}
+              {% if f.analise.problema_visivel is true %}<br><span class="selo BLOQUEIO">defeito visível</span>{% elif f.analise.problema_visivel is false %}<br><span class="selo OK">defeito não aparece</span>{% endif %}
+            {% endif %}
+          </figcaption>
+        </figure>
+        {% endfor %}
+        {% if ficha %}
+        <figure>
+          {% if ficha.tipo == "FICHA_IMAGEM" %}
+          <a href="/arquivos/{{ a.id }}/{{ ficha.i }}" target="_blank"><img src="/arquivos/{{ a.id }}/{{ ficha.i }}" alt="Ficha"></a>
+          {% else %}
+          <a href="/arquivos/{{ a.id }}/{{ ficha.i }}" target="_blank" style="display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;font-weight:600">📄 Abrir ficha em PDF</a>
+          {% endif %}
+          <figcaption><b>Ficha de atendimento</b> · {{ "foto do papel" if ficha.tipo == "FICHA_IMAGEM" else "PDF" }}</figcaption>
+        </figure>
+        {% endif %}
+      </div>
+      {% else %}<p class="vazio">Nenhum arquivo.</p>{% endif %}
+      {% if a.relato %}<label>Relato da equipe</label><div class="texto-ia">{{ a.relato }}</div>{% endif %}
+    </div>
+
+    <div class="cartao">
+      <h2>Verificações automáticas (regras de negócio)</h2>
+      {% for v in a.verificacoes %}
+      <div class="verif">
+        <div><span class="selo {{ v.severidade }}">{{ v.severidade }}</span></div>
+        <div><b>{{ v.titulo }}</b><span class="det">{{ v.detalhe }}{% if v.exige_justificativa %} <i>(exige justificativa do aprovador)</i>{% endif %}</span></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="cartao">
+      <h2>Relatório escrito pela IA {% if a.relatorio_editado %}<span class="selo neutro">revisado pelo aprovador</span>{% endif %}</h2>
+      {% if papel %}
+        <label for="relatorio_tecnico">Relatório técnico <span class="ajuda">— pode editar antes de aprovar</span></label>
+        <textarea id="relatorio_tecnico" name="relatorio_tecnico" form="form-decisao" rows="8">{{ a.relatorio.relatorio_tecnico }}</textarea>
+        <label for="mensagem_solicitante">Mensagem para o solicitante</label>
+        <textarea id="mensagem_solicitante" name="mensagem_solicitante" form="form-decisao" rows="3">{{ a.relatorio.mensagem_solicitante }}</textarea>
+      {% else %}
+        <label>Relatório técnico</label><div class="texto-ia">{{ a.relatorio.relatorio_tecnico }}</div>
+        <label>Mensagem para o solicitante</label><div class="texto-ia">{{ a.relatorio.mensagem_solicitante }}</div>
+      {% endif %}
+      {% if a.relatorio.pontos_atencao %}
+      <label>Pontos de atenção apontados pela IA</label>
+      <ul>{% for p in a.relatorio.pontos_atencao %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    {% if papel %}
+    <form class="cartao" id="form-decisao" method="post" action="/baixas/{{ a.id }}/decisao" style="border-color:#b2c7ff">
+      <h2>Decisão — {{ "Engenharia" if papel == "ENGENHARIA" else "Supervisor" }}</h2>
+      <p class="ajuda" style="margin-top:0">{{ a.motivo_alcada }}</p>
+      <label for="aprovador">Aprovador</label>
+      <select id="aprovador" name="aprovador" required>
+        {% for ap in aprovadores %}<option>{{ ap.nome }}</option>{% endfor %}
+      </select>
+      <label for="comentario">Comentário / justificativa
+        {% if a.exige_justificativa %}<span class="ajuda" style="color:var(--alerta)">obrigatória nesta baixa</span>{% endif %}</label>
+      <textarea id="comentario" name="comentario" rows="3" placeholder="Obrigatório para devolver, para aprovar com bloqueio e quando a regra pedir."></textarea>
+      {% if a.bloqueios %}
+      <label class="linha-check"><input type="checkbox" name="forcar" value="1"> Aprovar mesmo com bloqueio ({{ a.bloqueios|length }}) — assumo a responsabilidade e justifiquei acima.</label>
+      {% endif %}
+      <div class="botoes">
+        <button class="aprovar" type="submit" name="decisao" value="APROVAR">Aprovar</button>
+        <button class="devolver" type="submit" name="decisao" value="DEVOLVER">Devolver à equipe</button>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if a.pdf_relatorio %}
+    <div class="cartao">
+      <h2>Relatório final</h2>
+      <p>Solicitação <b>{{ s.protocolo }}</b> encerrada em {{ data(a.encerrado_em) }}.</p>
+      <a class="botao primario" href="/relatorios/{{ a.id }}.pdf" target="_blank">Abrir PDF do relatório</a>
+    </div>
+    {% endif %}
+
+    <div class="cartao">
+      <h2>O que a IA leu da ficha</h2>
+      <table class="dados">
+        <tr><td>Resultado nas fotos</td><td><span class="selo {{ a.resultado_servico }}">{{ RESULTADOS.get(a.resultado_servico) }}</span></td></tr>
+        <tr><td>Protocolo na ficha</td><td>{{ l.protocolo_ficha or "—" }}</td></tr>
+        <tr><td>Equipe</td><td>{{ l.equipe or "—" }}</td></tr>
+        <tr><td>Encarregado</td><td>{{ l.encarregado or "—" }}</td></tr>
+        <tr><td>Data · chegada · saída</td><td>{{ (l.data_atendimento[8:10] ~ "/" ~ l.data_atendimento[5:7] ~ "/" ~ l.data_atendimento[0:4]) if l.data_atendimento else "—" }} · {{ l.hora_chegada or "—" }} · {{ l.hora_saida or "—" }}</td></tr>
+        <tr><td>Local</td><td>{{ l.rodovia or "—" }} km {{ km(l.km) }} {{ l.sentido or "" }}</td></tr>
+        <tr><td>Serviço</td><td>{{ l.servico_executado }}</td></tr>
+        <tr><td>Interdição / sinalização</td><td>{{ {True: "sim", False: "não"}.get(l.interdicao_faixa, "—") }} / {{ {True: "sim", False: "não"}.get(l.sinalizacao_obra, "—") }}</td></tr>
+        <tr><td>Pendências</td><td>{{ l.pendencias or "—" }}</td></tr>
+        <tr><td>Confiança da leitura</td><td>{{ "%.0f"|format((l.confianca_leitura or 0) * 100) }}% · {{ a.motor_ia }}</td></tr>
+      </table>
+    </div>
+
+    <div class="cartao">
+      <h2>Custo estimado e alçada</h2>
+      <table>
+        {% for item in a.custo_detalhe %}
+        <tr><td>{{ item.descricao }}<br><small class="ajuda">{{ ("%g"|format(item.quantidade)).replace(".", ",") }} {{ item.unidade }}</small></td><td style="text-align:right">{{ brl(item.valor) }}</td></tr>
+        {% endfor %}
+        <tr><td><b>Total</b></td><td style="text-align:right"><b>{{ brl(a.custo_estimado) }}</b></td></tr>
+      </table>
+      <p class="ajuda">{{ a.motivo_alcada }}</p>
+    </div>
+
+    {% if a.aprovacoes %}
+    <div class="cartao">
+      <h2>Decisões registradas</h2>
+      <ul class="linha-tempo">
+        {% for ap in a.aprovacoes %}
+        <li><span>{{ data(ap.data) }}</span><b>{{ ap.decisao }}</b> por {{ ap.aprovador }} ({{ ap.papel|lower }}){% if ap.forcou %} — forçou bloqueio{% endif %}{% if ap.comentario %}: “{{ ap.comentario }}”{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="cartao">
+      <h2>Solicitação {{ s.protocolo }}</h2>
+      <table class="dados">
+        <tr><td>Situação</td><td><span class="selo {{ s.status }}">{{ STATUS.get(s.status, s.status) }}</span></td></tr>
+        <tr><td>Urgência</td><td>{{ URGENCIAS[s.urgencia] }}</td></tr>
+        <tr><td>Aberta em</td><td>{{ data(s.recebido_em) }}</td></tr>
+        <tr><td>Prazo</td><td>{{ data(s.prazo_retorno) }}</td></tr>
+        <tr><td>Resumo</td><td>{{ s.resumo }}</td></tr>
+      </table>
+      <label>Linha do tempo</label>
+      <ul class="linha-tempo">
+        {% for h in historico[-10:] %}<li><span>{{ data(h.data) }}</span>{{ h.evento }}</li>{% endfor %}
+      </ul>
+      {% if outras|length > 1 %}
+      <label>Outras baixas deste protocolo</label>
+      <ul class="linha-tempo">{% for o in outras if o.id != a.id %}<li><a href="/baixas/{{ o.id }}">nº {{ o.id }}</a> — {{ o.status_descricao }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

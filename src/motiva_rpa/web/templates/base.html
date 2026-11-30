@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Painel{% endblock %} · Conservação Motiva</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="conteudo">
+      <div class="marca">Motiva · Conservação <small>robô RPA + IA</small></div>
+      <nav>
+        <a href="/" class="{% block menu_painel %}{% endblock %}">Painel</a>
+        <a href="/baixas/nova" class="{% block menu_nova %}{% endblock %}">Registrar baixa</a>
+        <a href="/aprovacoes" class="{% block menu_aprov %}{% endblock %}">Aprovações</a>
+        <a href="/docs" target="_blank">API e agente de voz</a>
+      </nav>
+      <div class="motor">IA: {{ motor }}</div>
+    </div>
+  </header>
+  <main class="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+  <div class="rodape">Protótipo acadêmico — Challenge Motiva · Sprint 2. Dados fictícios. Nenhuma baixa é encerrada sem aprovação humana.</div>
+</body>
+</html>

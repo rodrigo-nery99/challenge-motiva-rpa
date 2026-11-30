@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar baixa{% endblock %}
+{% block menu_nova %}ativo{% endblock %}
+{% block conteudo %}
+<h1>Registrar baixa de atendimento</h1>
+<p class="sub">Envie a ficha de atendimento (PDF ou foto do papel) e as fotos antes e depois. A IA lê tudo, o robô confere as regras e a baixa vai para aprovação.</p>
+
+{% if erro %}<div class="aviso erro"><b>Não foi possível registrar:</b> {{ erro }}</div>{% endif %}
+
+<form class="cartao" method="post" action="/baixas" enctype="multipart/form-data">
+  <div class="grade g2">
+    <div>
+      <label for="protocolo">Solicitação (protocolo)</label>
+      <select id="protocolo" name="protocolo" required>
+        <option value="">Escolha…</option>
+        {% for s in abertas %}
+        <option value="{{ s.protocolo }}" {% if s.protocolo == protocolo %}selected{% endif %}>
+          {{ s.protocolo }} — {{ CATEGORIAS[s.categoria].split(" (")[0] }} — {{ s.localizacao }}
+        </option>
+        {% endfor %}
+        {% if protocolo and protocolo not in abertas|map(attribute="protocolo")|list %}
+        <option value="{{ protocolo }}" selected>{{ protocolo }}</option>
+        {% endif %}
+      </select>
+
+      <label for="enviado_por">Quem está enviando <span class="ajuda">(opcional)</span></label>
+      <input type="text" id="enviado_por" name="enviado_por" placeholder="Ex.: Encarregado João — Turma 2">
+
+      <label for="relato">Relato da equipe <span class="ajuda">(obrigatório se não houver ficha)</span></label>
+      <textarea id="relato" name="relato" placeholder="O que foi feito, materiais, pendências…"></textarea>
+    </div>
+    <div>
+      <label for="ficha">Ficha de atendimento <span class="ajuda">PDF, JPG ou PNG</span></label>
+      <input type="file" id="ficha" name="ficha" accept=".pdf,.jpg,.jpeg,.png,.webp">
+
+      <label for="fotos_antes">Fotos ANTES do serviço</label>
+      <input type="file" id="fotos_antes" name="fotos_antes" accept=".jpg,.jpeg,.png,.webp" multiple>
+
+      <label for="fotos_depois">Fotos DEPOIS do serviço <span class="ajuda">(pelo menos uma)</span></label>
+      <input type="file" id="fotos_depois" name="fotos_depois" accept=".jpg,.jpeg,.png,.webp" multiple>
+
+      <div class="aviso info" style="margin-top:18px">
+        Amostras prontas em <code>amostras/campo/</code>. Para gerar ficha e fotos de qualquer protocolo:
+        <code>python main.py gerar-ficha CNS-…</code>
+      </div>
+    </div>
+  </div>
+  <div class="botoes">
+    <button class="primario" type="submit">Enviar para conferência da IA</button>
+    <a class="botao secundario" href="/">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

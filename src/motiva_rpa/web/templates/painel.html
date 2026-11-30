@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block menu_painel %}ativo{% endblock %}
+{% block conteudo %}
+<h1>Baixa de atendimentos de campo</h1>
+<p class="sub">A equipe envia ficha e fotos, a IA confere e escreve o relatório, o supervisor aprova e o robô encerra a solicitação.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">{{ kpis.abertas }}</div><div class="r">solicitações abertas</div></div>
+  <div class="kpi destaque"><div class="n">{{ kpis.supervisor }}</div><div class="r">aguardando supervisor</div></div>
+  <div class="kpi destaque"><div class="n">{{ kpis.engenharia }}</div><div class="r">aguardando engenharia</div></div>
+  <div class="kpi"><div class="n">{{ kpis.evidencia }}</div><div class="r">faltando evidência</div></div>
+  <div class="kpi"><div class="n">{{ kpis.devolvidas }}</div><div class="r">devolvidas à equipe</div></div>
+  <div class="kpi"><div class="n">{{ kpis.encerradas_hoje }}</div><div class="r">encerradas hoje</div></div>
+</div>
+
+<div class="cartao">
+  <h2>Aguardando aprovação</h2>
+  {% if pendentes %}
+  <div class="tabela-rolagem"><table>
+    <tr><th>Baixa</th><th>Protocolo</th><th>Resultado nas fotos</th><th>Verificações</th><th>Alçada</th><th>Etapa</th><th></th></tr>
+    {% for a in pendentes %}
+    <tr>
+      <td>nº {{ a.id }}</td>
+      <td>{{ a.protocolo }}</td>
+      <td><span class="selo {{ a.resultado_servico }}">{{ RESULTADOS.get(a.resultado_servico, a.resultado_servico) }}</span></td>
+      <td>
+        {% if a.bloqueios %}<span class="selo BLOQUEIO">{{ a.bloqueios|length }} bloqueio(s)</span>{% endif %}
+        {% if a.alertas %}<span class="selo ALERTA">{{ a.alertas|length }} alerta(s)</span>{% endif %}
+        {% if not a.bloqueios and not a.alertas %}<span class="selo OK">tudo OK</span>{% endif %}
+      </td>
+      <td>{{ "Supervisor + Engenharia" if a.alcada == "SUPERVISOR_ENGENHARIA" else "Supervisor" }}</td>
+      <td><span class="selo {{ a.status }}">{{ a.status_descricao }}</span></td>
+      <td><a class="botao primario pequeno" href="/aprovacoes/{{ a.id }}">Revisar</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="vazio">Nenhuma baixa aguardando aprovação.</p>{% endif %}
+</div>
+
+<div class="grade g2">
+  <div class="cartao">
+    <h2>Solicitações abertas (Sprint 1)</h2>
+    {% if abertas %}
+    <div class="tabela-rolagem"><table>
+      <tr><th>Protocolo</th><th>Local</th><th>Urgência</th><th></th></tr>
+      {% for s in abertas %}
+      <tr>
+        <td>{{ s.protocolo }}<br><small class="ajuda">{{ CATEGORIAS[s.categoria].split(" (")[0] }}</small></td>
+        <td>{{ s.localizacao }}</td>
+        <td><span class="selo {{ s.urgencia }}">{{ URGENCIAS[s.urgencia] }}</span></td>
+        <td>
+          {% if s.protocolo in em_aberto %}
+            <a href="/baixas/{{ em_aberto[s.protocolo].id }}">baixa nº {{ em_aberto[s.protocolo].id }}</a>
+          {% else %}
+            <a class="botao secundario pequeno" href="/baixas/nova?protocolo={{ s.protocolo }}">Registrar baixa</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="vazio">Nenhuma solicitação aberta. Rode <code>python main.py demo --limpar</code> ou <code>python main.py campo-demo</code>.</p>{% endif %}
+  </div>
+
+  <div class="cartao">
+    <h2>Últimas baixas</h2>
+    {% if recentes %}
+    <div class="tabela-rolagem"><table>
+      <tr><th>Baixa</th><th>Protocolo</th><th>Situação</th><th>Canal</th></tr>
+      {% for a in recentes %}
+      <tr>
+        <td><a href="/baixas/{{ a.id }}">nº {{ a.id }}</a></td>
+        <td>{{ a.protocolo }}</td>
+        <td><span class="selo {{ a.status }}">{{ a.status_descricao }}</span></td>
+        <td>{{ a.canal }}</td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<p class="vazio">Nenhuma baixa registrada ainda.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

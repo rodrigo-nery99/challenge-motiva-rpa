@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Aprovações{% endblock %}
+{% block menu_aprov %}ativo{% endblock %}
+{% block conteudo %}
+<h1>Fila de aprovação</h1>
+<p class="sub">Baixas que a IA já conferiu e que esperam a decisão de uma pessoa. A engenharia só vê as que passaram pelo supervisor e exigem alçada técnica.</p>
+<div class="cartao">
+  {% if pendentes %}
+  <div class="tabela-rolagem"><table>
+    <tr><th>Baixa</th><th>Protocolo</th><th>Recebida</th><th>Resultado</th><th>Bloqueios / alertas</th><th>Custo estimado</th><th>Etapa</th><th></th></tr>
+    {% for a in pendentes %}
+    <tr>
+      <td>nº {{ a.id }}</td>
+      <td>{{ a.protocolo }}</td>
+      <td>{{ data(a.criado_em) }}</td>
+      <td><span class="selo {{ a.resultado_servico }}">{{ RESULTADOS.get(a.resultado_servico, a.resultado_servico) }}</span></td>
+      <td>{{ a.bloqueios|length }} / {{ a.alertas|length }}</td>
+      <td>{{ brl(a.custo_estimado) }}</td>
+      <td><span class="selo {{ a.status }}">{{ a.status_descricao }}</span></td>
+      <td><a class="botao primario pequeno" href="/aprovacoes/{{ a.id }}">Revisar</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="vazio">Fila vazia.</p>{% endif %}
+</div>
+{% endblock %}
