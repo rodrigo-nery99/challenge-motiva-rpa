@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2274" height="752" viewBox="0 0 2274 752">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475467"/></marker></defs>
+<rect width="2274" height="752" fill="#ffffff"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#1d2939" text-anchor="start"><tspan x="24.0" y="37.0">Sprint 2 — baixa do atendimento hoje (AS-IS)</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#667085" text-anchor="start"><tspan x="24.0" y="56.4">Premissa do grupo, a validar com a Motiva. Números em vermelho: pontos de dor.</tspan></text>
+<rect x="20" y="70" width="2234" height="130" fill="#f8fafc" stroke="#d0d5dd"/>
+<rect x="20" y="70" width="150" height="130" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="139.4">Equipe de campo</tspan></text>
+<rect x="20" y="200" width="2234" height="130" fill="#eef2f6" stroke="#d0d5dd"/>
+<rect x="20" y="200" width="150" height="130" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="261.6">Central /</tspan><tspan x="95.0" y="277.2">administrativo</tspan></text>
+<rect x="20" y="330" width="2234" height="140" fill="#f8fafc" stroke="#d0d5dd"/>
+<rect x="20" y="330" width="150" height="140" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="396.6">Supervisor de</tspan><tspan x="95.0" y="412.2">conservação</tspan></text>
+<rect x="20" y="470" width="2234" height="120" fill="#eef2f6" stroke="#d0d5dd"/>
+<rect x="20" y="470" width="150" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="534.4">Engenharia</tspan></text>
+<path d="M 286.0 135.0 L 364.0 135.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 512.0 135.0 L 536.0 135.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 684.0 135.0 L 696.0 135.0 L 696.0 265.0 L 708.0 265.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 856.0 265.0 L 868.0 265.0 L 868.0 400.0 L 880.0 400.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1028.0 400.0 L 1092.0 400.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1126.0 366.0 L 1126.0 168.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="start" x="1134.0" y="267.0">não</text>
+<path d="M 1160.0 400.0 L 1224.0 400.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="1192.0" y="391.0">sim</text>
+<path d="M 1372.0 400.0 L 1436.0 400.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1504.0 400.0 L 1642.0 400.0 L 1642.0 497.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="1573.0" y="391.0">sim</text>
+<path d="M 1470.0 366.0 L 1470.0 265.0 L 1740.0 265.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="start" x="1478.0" y="315.5">não</text>
+<path d="M 1716.0 530.0 L 1814.0 530.0 L 1814.0 298.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1888.0 265.0 L 1912.0 265.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 2060.0 265.0 L 2138.0 265.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<circle cx="266.0" cy="135.0" r="18" fill="#fff" stroke="#12b76a" stroke-width="2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#667085" text-anchor="middle"><tspan x="266.0" y="169.8">Termina o serviço</tspan><tspan x="266.0" y="184.2">na rodovia</tspan></text>
+<rect x="364.0" y="102.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="438.0" y="124.4">Preenche ficha em</tspan><tspan x="438.0" y="139.1">papel e fotografa</tspan><tspan x="438.0" y="153.9">com o celular</tspan></text>
+<rect x="536.0" y="102.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="610.0" y="124.4">Manda fotos no</tspan><tspan x="610.0" y="139.1">WhatsApp; entrega a</tspan><tspan x="610.0" y="153.9">ficha no fim do turno</tspan></text>
+<circle cx="538.0" cy="100.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="538.0" y="103.8">1</tspan></text>
+<rect x="708.0" y="232.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="782.0" y="261.8">Digita a ficha na</tspan><tspan x="782.0" y="276.5">planilha de controle</tspan></text>
+<circle cx="710.0" cy="230.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="710.0" y="233.8">2</tspan></text>
+<rect x="880.0" y="367.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="954.0" y="389.4">Confere fotos e</tspan><tspan x="954.0" y="404.1">ficha no olho</tspan><tspan x="954.0" y="418.9">(quando consegue)</tspan></text>
+<circle cx="882.0" cy="365.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="882.0" y="368.9">3</tspan></text>
+<polygon points="1126.0,366.0 1160.0,400.0 1126.0,434.0 1092.0,400.0" fill="#fffbeb" stroke="#b54708" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#93370d" text-anchor="middle"><tspan x="1126.0" y="458.0">Serviço OK?</tspan></text>
+<rect x="1052.0" y="102.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1126.0" y="124.4">Volta ao local</tspan><tspan x="1126.0" y="139.1">(motivo não fica</tspan><tspan x="1126.0" y="153.9">registrado)</tspan></text>
+<rect x="1224.0" y="367.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1298.0" y="389.4">Soma materiais e</tspan><tspan x="1298.0" y="404.1">horas à mão; decide</tspan><tspan x="1298.0" y="418.9">a alçada</tspan></text>
+<circle cx="1226.0" cy="365.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1226.0" y="368.9">4</tspan></text>
+<polygon points="1470.0,366.0 1504.0,400.0 1470.0,434.0 1436.0,400.0" fill="#fffbeb" stroke="#b54708" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#93370d" text-anchor="middle"><tspan x="1470.0" y="450.8">Precisa da</tspan><tspan x="1470.0" y="465.2">engenharia?</tspan></text>
+<rect x="1568.0" y="497.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1642.0" y="519.4">Aprova por e-mail</tspan><tspan x="1642.0" y="534.1">ou WhatsApp</tspan><tspan x="1642.0" y="548.9">(dias depois)</tspan></text>
+<circle cx="1570.0" cy="495.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1570.0" y="498.9">5</tspan></text>
+<rect x="1740.0" y="232.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1814.0" y="254.4">Escreve relatório</tspan><tspan x="1814.0" y="269.1">no Word e fecha</tspan><tspan x="1814.0" y="283.9">a planilha</tspan></text>
+<rect x="1912.0" y="232.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1986.0" y="261.8">Avisa o solicitante</tspan><tspan x="1986.0" y="276.5">(quando lembra)</tspan></text>
+<circle cx="1914.0" cy="230.0" r="11" fill="#fef3f2" stroke="#d92d20" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1914.0" y="233.8">6</tspan></text>
+<circle cx="2158.0" cy="265.0" r="18" fill="#fff" stroke="#344054" stroke-width="4.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#667085" text-anchor="middle"><tspan x="2158.0" y="307.0">Encerrado</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#d92d20" text-anchor="start"><tspan x="24.0" y="628.7">Pontos de dor</tspan></text>
+<circle cx="36.0" cy="650" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="36.0" y="653.7">1</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="654.2">Fotos espalhadas no WhatsApp; a ficha em papel chega horas depois.</tspan></text>
+<circle cx="1143.0" cy="650" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1143.0" y="653.7">2</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1161.0" y="654.2">Redigitação da ficha: erro de protocolo, km e materiais.</tspan></text>
+<circle cx="36.0" cy="674" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="36.0" y="677.7">3</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="678.2">Conferência sem critério: serviço parcial é encerrado como concluído.</tspan></text>
+<circle cx="1143.0" cy="674" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1143.0" y="677.7">4</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1161.0" y="678.2">Custo e alçada calculados à mão; engenharia esquecida ou acionada à toa.</tspan></text>
+<circle cx="36.0" cy="698" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="36.0" y="701.7">5</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="702.2">Aprovação sem trilha: ninguém sabe quem aprovou nem por quê.</tspan></text>
+<circle cx="1143.0" cy="698" r="10" fill="#fef3f2" stroke="#d92d20" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#d92d20" text-anchor="middle"><tspan x="1143.0" y="701.7">6</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1161.0" y="702.2">Relatório e aviso dependem de alguém lembrar; o SLA não é medido.</tspan></text>
+</svg>

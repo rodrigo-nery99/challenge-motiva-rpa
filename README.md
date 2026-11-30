@@ -1,258 +1,324 @@
-# Motiva · Robô de Conservação Rodoviária — Sprint 1
+# Motiva · Robô de Conservação Rodoviária
 
 **Challenge Motiva · AI for Robotic Process Automation**
-Sprint 1 — *Receber, entender e encaminhar*
+Sprint 2 — *Automatizar uma tarefa de campo: a baixa do atendimento*
 
-O desafio propõe um **agente de voz para apoiar profissionais de operações rodoviárias e manutenção em campo**. Esta Sprint constrói a base desse agente: o robô que recebe uma **solicitação de conservação da rodovia** (buraco, placa caída, defensa danificada, bueiro entupido, iluminação apagada, objeto na pista…), entende o que é e onde fica, registra e encaminha para a equipe certa.
+O desafio propõe um **agente de voz para apoiar profissionais de operações rodoviárias e manutenção em campo**. Na [Sprint 1](docs/sprint1.md) o robô passou a **receber, entender e encaminhar** as solicitações de conservação (buraco, placa caída, defensa danificada, bueiro entupido…). Na Sprint 2 ele fecha o ciclo: **a baixa do atendimento**.
 
-1. **captura** solicitações que chegam por **e-mail (Gmail)** e por **planilha (Excel ou CSV)** — relatórios de ronda, checklists de inspeção, exportações da ouvidoria;
-2. usa **IA (OpenAI)** para **classificar** (tipo e urgência) e **extrair** os dados do registro: rodovia, km, sentido, faixa, obstrução da pista, risco imediato, quem relatou;
-3. aplica **regras de negócio**: valida rodovia e km, localiza o trecho e a concessão, prioriza segurança e avisa quando o mesmo problema já foi relatado;
-4. **registra** cada solicitação com **protocolo** e histórico;
-5. **encaminha** automaticamente para a equipe responsável, com prazo (SLA), e confirma ao solicitante;
-6. expõe **funções que o agente de voz** das próximas sprints vai chamar.
+Quando a equipe termina o serviço, ela envia a **ficha de atendimento** (PDF ou foto do papel preenchido à mão) e as **fotos de antes e depois**, pelo painel web ou pelo agente de voz. Então o robô:
+
+1. **valida** o protocolo (existe? está aberto? já tem baixa em análise?);
+2. usa **IA com visão (OpenAI)** para **ler a ficha** e **comparar as fotos** — o buraco ainda aparece? a placa foi reinstalada?;
+3. aplica **11 verificações** e a **regra de alçada** (custo, tipo de serviço e tempo de interdição);
+4. pede à IA o **relatório técnico** e a **mensagem ao solicitante**;
+5. espera a **aprovação humana** do supervisor — e da engenharia, quando a alçada exige;
+6. só então executa a **ação final**: gera o **PDF**, **encerra a solicitação** da Sprint 1, **mede o SLA** e avisa equipe, CCO e solicitante.
 
 ```bash
-python main.py demo --limpar      # roda tudo com as amostras, sem precisar de Gmail
+python main.py campo-demo --limpar   # cria as solicitações e 4 baixas de exemplo (funciona sem chave)
+python main.py web                   # painel em http://localhost:8000 → aprovar, devolver, ver o PDF
 ```
 
 ---
 
 ## Sumário
 
-1. [A solicitação escolhida](#1-a-solicitação-escolhida)
+1. [A tarefa escolhida](#1-a-tarefa-escolhida)
 2. [O que a Sprint pede × onde está no projeto](#2-o-que-a-sprint-pede--onde-está-no-projeto)
-3. [Processo antes e depois da automação](#3-processo-antes-e-depois-da-automação)
-4. [Arquitetura](#4-arquitetura)
+3. [Fluxo de ponta a ponta](#3-fluxo-de-ponta-a-ponta)
+4. [Regras de decisão e exceções](#4-regras-de-decisão-e-exceções)
 5. [Como a IA é usada](#5-como-a-ia-é-usada)
-6. [Regras de negócio](#6-regras-de-negócio)
-7. [Como rodar](#7-como-rodar)
-8. [Funções para o agente de voz](#8-funções-para-o-agente-de-voz)
-9. [Registro estruturado](#9-registro-estruturado)
+6. [Aprovação humana](#6-aprovação-humana)
+7. [Painel web e agente de voz](#7-painel-web-e-agente-de-voz)
+8. [Estimativa de ganho](#8-estimativa-de-ganho)
+9. [Como rodar](#9-como-rodar)
 10. [Estrutura do repositório](#10-estrutura-do-repositório)
 11. [Testes](#11-testes)
 12. [Segurança e LGPD](#12-segurança-e-lgpd)
 13. [Limitações e próximos passos](#13-limitações-e-próximos-passos)
-14. [Equipe](#14-equipe)
 
 ---
 
-## 1. A solicitação escolhida
+## 1. A tarefa escolhida
 
-**Solicitações de conservação rodoviária** — problemas na pista, na sinalização, nos dispositivos de segurança, na drenagem, na iluminação ou na faixa de domínio, que precisam de uma equipe no local.
+**Baixa do atendimento de conservação** — o momento em que a equipe de campo declara que o serviço pedido foi feito e a solicitação pode ser encerrada.
 
-| Solicitante | Exemplo | Canal típico |
-|---|---|---|
-| **Inspetor de tráfego** | "Buraco grande na faixa 3 da Bandeirantes, km 72+400, sentido capital. Carros desviando em cima da hora." | e-mail, rádio, planilha da ronda |
-| **Equipe de campo** | "Bueiro do km 92 da Raposo entupido, água chegando na faixa." | e-mail, checklist semanal em Excel |
-| **CCO** | "Árvore caída obstruindo a faixa da Rio-Santos, km 455." | e-mail |
-| **Usuário da rodovia** | "Tem um buraco enorme depois do pedágio de Itapevi." | 0800, ouvidoria (exportação CSV), e-mail |
+**Por que esta tarefa:**
 
-**Por que este processo:** é o dia a dia de quem trabalha em campo, o volume é alto, os relatos são livres e variados ("km 72 mais 400", "sentido capital", "faixa da direita") — bom caso para IA — e **a prioridade importa de verdade**: um obstáculo na faixa de rolamento não pode esperar na mesma fila que uma roçada de rotina. O destino depende de regras claras (tipo de serviço × trecho da concessão), e muitos relatos são do **mesmo problema**, o que gera ordens de serviço repetidas.
+- **É a continuação natural da Sprint 1.** A solicitação que o robô registrou e encaminhou agora volta com o resultado; o mesmo protocolo, o mesmo banco e o mesmo histórico ligam as duas pontas.
+- **É trabalho de campo de verdade** e tem documento de campo: a ficha de atendimento (muitas vezes em papel) e as fotos tiradas no celular.
+- **É onde a IA faz diferença:** ler uma ficha escrita à mão e dizer se a foto "depois" ainda mostra o defeito são tarefas de interpretação, não de regra fixa.
+- **Tem decisão e risco reais:** encerrar como "concluído" um serviço feito pela metade deixa o defeito na pista; o custo define quem precisa aprovar; e o prazo (SLA) do contrato precisa ser medido.
+
+Cenários de exemplo (em `amostras/campo/`, gerados por `amostras/campo/gerar_amostras_campo.py`):
+
+| Kit | Protocolo | Situação | O que demonstra |
+|---|---|---|---|
+| A — buraco na Bandeirantes | CNS-2026-000001 | Tapa-buraco feito, ficha em PDF | Caminho feliz: só o supervisor aprova |
+| B — defensa na Dutra | CNS-2026-000003 | Ficha em **foto do papel**, 32 m de defensa + 2 terminais, 6 h de interdição | Regra de **alçada**: supervisor **e** engenharia |
+| C — placa na Castello | CNS-2026-000002 | Chegada depois do prazo, sem justificativa | SLA vencido → justificativa obrigatória do aprovador |
+| D — bueiro na Raposo | CNS-2026-000004 | Ficha diz "parcial"; foto depois ainda mostra o bueiro entupido | **Bloqueio**: aprovador precisa devolver (ou forçar com justificativa) |
+| E — iluminação na Freeway | CNS-2026-000005 | Kit usado pela simulação do agente de voz | Baixa disparada **pelo agente** |
+
+> Fichas, fotos, nomes, preços e aprovadores são **fictícios** (premissas do grupo a validar com a Motiva). As fotos são ilustrações geradas por código, com carimbo de data e km como o de apps de câmera usados em campo.
 
 ---
 
 ## 2. O que a Sprint pede × onde está no projeto
 
-| Requisito da Sprint 1 | Como foi feito | Onde |
+| Requisito da Sprint 2 | Como foi feito | Onde |
 |---|---|---|
-| Captura automática **por e-mail** | Lê os e-mails não lidos do Gmail via IMAP, a cada N segundos. Anexos `.csv`/`.xlsx` viram uma solicitação por linha. Marca como lido e aplica o marcador `Motiva-RPA/Processados`. | `src/motiva_rpa/captura_email.py` |
-| Captura automática **por arquivo** (Excel ou CSV) | Vigia a pasta `entrada/`. Lê CSV com `;` ou `,`, em UTF-8 ou Windows-1252, acha o cabeçalho mesmo com linhas de título e reconhece colunas como "Rodovia", "KM", "Marco km", "Sentido", "Anomalia", "Manifestação". | `src/motiva_rpa/captura_arquivo.py` |
-| **IA classifica** a solicitação | OpenAI com *Structured Outputs*: categoria (8 tipos), urgência (4 níveis), confiança e justificativa. | `src/motiva_rpa/ia.py`, `prompts/sistema_conservacao.md` |
-| **IA extrai** os dados do registro | Rodovia, km, sentido, faixa/posição, referência, obstrução da pista, risco imediato, necessidade de interdição, dimensão, problemas, quem relatou e equipe de origem. | `src/motiva_rpa/modelos.py` (`AnaliseSolicitacao`) |
-| **Registro estruturado** | SQLite com protocolo `CNS-AAAA-NNNNNN`, todos os campos, status e trilha de auditoria. Exporta para Excel. | `src/motiva_rpa/registro.py` |
-| **Encaminhamento automático** ao responsável | Matriz configurável (categoria × concessão do trecho), prazo por urgência, cópias (CCO em tudo que é crítico, Engenharia em drenagem/taludes), e-mail padronizado ao responsável e confirmação ao solicitante. | `src/motiva_rpa/roteamento.py`, `config/roteamento.yaml`, `src/motiva_rpa/notificacao.py` |
-| **Função para o agente de voz** | `registrar_solicitacao_conservacao`, `consultar_solicitacao`, `consultar_pendencias_trecho` e `complementar_solicitacao`, com definição de *tools* no formato OpenAI e API HTTP. | `src/motiva_rpa/agente_voz.py`, `src/motiva_rpa/api.py` |
-| README | Este arquivo. | `README.md` |
-| Desenho do processo antes e depois | Diagramas em raias (AS-IS e TO-BE). | `docs/processo_as_is.png`, `docs/processo_to_be.png` | 
+| Uma tarefa da operação **de ponta a ponta**, evoluindo a Sprint 1 | Baixa do atendimento: recebe as evidências → IA lê → regras → relatório → aprovação → encerra a solicitação da Sprint 1, mede o SLA e avisa todos. | `src/motiva_rpa/fluxo_campo.py` |
+| **Ao menos uma regra de decisão** | **Alçada**: custo estimado acima de R$ 5.000, serviço em dispositivo de segurança (defensa) ou interdição acima de 4 h → supervisor **e** engenharia; senão só supervisor. Mais **11 verificações** com resultado OK / ALERTA / BLOQUEIO. | `src/motiva_rpa/regras_campo.py`, `config/campo.yaml` |
+| **Ao menos uma exceção tratada** | **Falta de evidência** (sem foto depois, ou sem ficha e sem relato) → `PENDENTE_EVIDENCIA`, pedido automático à equipe e a baixa não entra na fila. **Serviço não concluído nas fotos** → bloqueio e devolução. Também: protocolo inexistente, já encerrado, fora da conservação, baixa duplicada, ficha ilegível, OpenAI fora do ar e falha de e-mail. | `fluxo_campo.py`, `regras_campo.py`, [seção 4](#4-regras-de-decisão-e-exceções) |
+| **IA lendo um documento de campo** (PDF, formulário ou foto) | Lê a ficha em **PDF** (texto e campos de formulário; PDF escaneado vai como arquivo), a **foto da ficha em papel** e as **fotos antes/depois**. Devolve um objeto `LeituraAtendimento` com *Structured Outputs*. | `src/motiva_rpa/ia_campo.py`, `src/motiva_rpa/documentos.py`, `prompts/leitura_atendimento.md` |
+| **IA gerando texto operacional** | Escreve o **relatório técnico**, a **mensagem ao solicitante**, um **resumo para ser falado** pelo agente de voz e os **pontos de atenção** para o aprovador. | `ia_campo.py`, `prompts/relatorio_atendimento.md` |
+| **Aprovação humana antes da ação final** | Nada é encerrado sem a decisão de um aprovador cadastrado. Justificativa obrigatória quando a regra pede; bloqueio só com "forçar" + justificativa; o texto da IA pode ser editado antes de aprovar. | `FluxoCampo.decidir` em `fluxo_campo.py`, `web/templates/detalhe.html` |
+| **Fluxo disparável pelo agente ou pela interface** | **Os dois**: painel web (enviar baixa, aprovar, devolver) e 4 funções novas do agente de voz (registrar baixa, consultar, listar pendentes, decidir). Também pela linha de comando. | `src/motiva_rpa/web/`, `src/motiva_rpa/agente_voz.py`, `src/motiva_rpa/cli_campo.py` |
+| Repositório **em Python** | Todo o projeto é Python (FastAPI + Jinja2 para as páginas do painel). | `src/motiva_rpa/` |
+| **Desenho do fluxo** | AS-IS e TO-BE em raias. | `docs/baixa_as_is.svg`, `docs/baixa_to_be.svg` |
+| **Estimativa de ganho** | 49 → 7 min de pessoas por baixa (−86%), ~R$ 78 mil/mês nas premissas do grupo; recalculável. | `docs/estimativa_ganho.md`, `config/premissas_ganho.yaml`, `python main.py ganho` |
+| **Vídeo** | Roteiro cena a cena. |
 
 ---
 
-## 3. Processo antes e depois da automação
+## 3. Fluxo de ponta a ponta
 
-### Antes (AS-IS)
+### Hoje (AS-IS)
 
-![Processo atual](docs/processo_as_is.png)
+![Baixa do atendimento hoje](docs/baixa_as_is.svg)
 
-> O processo atual é uma **premissa do grupo**, montada a partir do funcionamento típico de uma central de conservação com caixa compartilhada. Deve ser validada com a Motiva.
+> Premissa do grupo, a validar com a Motiva: ficha em papel, fotos no WhatsApp, redigitação, conferência "no olho", custo e alçada calculados à mão e relatório escrito por alguém do administrativo.
 
-### Depois (TO-BE)
+### Automatizado (TO-BE)
 
-![Processo automatizado](docs/processo_to_be.png)
+![Baixa do atendimento automatizada](docs/baixa_to_be.svg)
 
-### O que muda em cada etapa
+### Estados de uma baixa
 
-| Etapa | Antes | Depois |
-|---|---|---|
-| Recebimento | Analista abre a caixa várias vezes ao dia; planilhas de ronda lidas linha a linha | Robô verifica Gmail e pasta a cada minuto, 24 h por dia |
-| Interpretação | Leitura humana, cada um com seu critério | IA devolve sempre os mesmos campos, com justificativa e confiança |
-| Localização | Analista descobre trecho e concessão pelo km | Rodovia (código ou nome popular) + km localizam trecho, concessão e base de conservação |
-| Prioridade | "No olho" | Critérios escritos + regras fixas de segurança (obstrução, risco imediato, termos como "queda de barreira", "óleo na pista") |
-| Relatos repetidos | Viram várias ordens de serviço | Aviso de **possível duplicata** quando há solicitação aberta da mesma categoria a até 1 km, no mesmo sentido |
-| Dados faltantes | E-mail manual, sem controle | Status `PENDENTE_INFORMACAO`, pedido automático e reanálise quando o solicitante responde com o protocolo |
-| Registro | Digitação em planilha | Registro automático com protocolo, histórico e exportação para Excel |
-| Encaminhamento | Depende de quem conhece a lista | Matriz em arquivo de configuração, com SLA e cópias para o CCO |
-| Acompanhamento | Solicitante liga para perguntar | Confirmação com protocolo e prazo; consulta pelo agente de voz |
-| Exceções | Tudo passa por uma pessoa | Pessoa só vê o que a IA não tem certeza (triagem) |
+```mermaid
+stateDiagram-v2
+    [*] --> PENDENTE_EVIDENCIA: falta foto depois / ficha e relato
+    [*] --> AGUARDANDO_SUPERVISOR: evidências completas
+    PENDENTE_EVIDENCIA --> SUBSTITUIDA: equipe reenvia
+    AGUARDANDO_SUPERVISOR --> DEVOLVIDO_EQUIPE: devolve (motivo obrigatório)
+    AGUARDANDO_SUPERVISOR --> AGUARDANDO_ENGENHARIA: aprova e a alçada exige engenharia
+    AGUARDANDO_SUPERVISOR --> ENCERRADO: aprova (só supervisor)
+    AGUARDANDO_ENGENHARIA --> ENCERRADO: aprova
+    AGUARDANDO_ENGENHARIA --> DEVOLVIDO_EQUIPE: devolve
+    ENCERRADO --> [*]: PDF + solicitação CONCLUIDA + avisos
+```
 
-### Indicadores para medir o ganho
+A solicitação da Sprint 1 continua `ENCAMINHADA` durante toda a análise e só muda para `CONCLUIDA` (com `concluida_em` e `sla_cumprido`) na ação final. Uma baixa devolvida deixa a solicitação aberta, e a equipe pode enviar uma nova.
 
-A tabela `historico` guarda o momento de cada etapa, então dá para medir sem esforço extra:
-
-- **tempo entre o recebimento e o encaminhamento** (antes: horas, a medir na Motiva; depois: segundos após a leitura);
-- **% de solicitações encaminhadas sem toque humano**;
-- **% de urgências críticas encaminhadas em menos de 5 minutos**;
-- **% de duplicatas evitadas** (solicitações marcadas como possível duplicata);
-- **% de reclassificações feitas pela triagem** (mede a qualidade da IA em produção).
-
----
-
-## 4. Arquitetura
+### Arquitetura
 
 ```mermaid
 flowchart LR
-    G["Gmail (IMAP)"] --> CE["captura_email.py"]
-    P["Pasta entrada/<br/>.xlsx · .csv"] --> CA["captura_arquivo.py"]
-    V["Agente de voz<br/>(próximas sprints)"] --> AV["agente_voz.py · api.py"]
-    CE --> PL["pipeline.py"]
-    CA --> PL
-    AV --> PL
-    PL --> IA["ia.py<br/>OpenAI · Structured Outputs<br/>contingência: motor de regras"]
-    IA --> RN["regras_negocio.py<br/>localização · segurança · status"]
-    RN --> TR["trechos.py<br/>rodovia + km → concessão"]
-    RN --> DB[("registro.py<br/>SQLite + histórico<br/>duplicatas por km")]
-    DB --> RT["roteamento.py<br/>config/roteamento.yaml"]
-    RT --> NT["notificacao.py<br/>Gmail SMTP ou arquivos .eml"]
-    NT --> R["Equipe responsável,<br/>CCO ou triagem"]
-    NT --> S["Solicitante"]
-    DB --> X["saida/solicitacoes.xlsx"]
+    W["Painel web<br/>/baixas/nova"] --> F["fluxo_campo.py<br/>FluxoCampo"]
+    V["Agente de voz<br/>registrar_baixa_campo"] --> F
+    C["Linha de comando<br/>python main.py baixa"] --> F
+    F --> D["documentos.py<br/>PDF · foto · EXIF"]
+    D --> IA["ia_campo.py<br/>OpenAI visão + Structured Outputs<br/>contingência: regras"]
+    IA --> R["regras_campo.py<br/>11 verificações · custo · alçada"]
+    R --> IA2["ia_campo.py<br/>relatório técnico"]
+    IA2 --> DB[("registro_campo.py<br/>tabela atendimentos<br/>(mesmo SQLite da Sprint 1)")]
+    DB --> A["Aprovação humana<br/>painel /aprovacoes"]
+    A --> FIM["Ação final<br/>relatorio_pdf.py · solicitação CONCLUIDA<br/>notificacao.py"]
 ```
 
-Todos os canais viram o mesmo objeto (`Entrada`) e passam pelo mesmo `Pipeline`. Por isso um relato por voz, por e-mail ou por planilha gera exatamente o mesmo registro e o mesmo encaminhamento.
+---
+
+## 4. Regras de decisão e exceções
+
+> Limites, preços e aprovadores ficam em `config/campo.yaml` e podem ser ajustados sem mexer no código. Os valores são **premissas do grupo**.
+
+### 4.1 Regra de alçada (quem precisa aprovar)
+
+| Condição | Aprovação |
+|---|---|
+| Custo estimado **acima de R$ 5.000** | Supervisor **+ Engenharia** |
+| Serviço em **dispositivos de segurança** (defensa, barreira, atenuador) | Supervisor **+ Engenharia** |
+| Faixa interditada por **mais de 4 h** | Supervisor **+ Engenharia** |
+| Nenhuma das anteriores | Só o supervisor |
+
+O **custo estimado** é calculado pelo robô: materiais lidos da ficha × tabela de preços (`precos_materiais`) + horas da equipe (chegada → saída) × custo/hora. Unidades são convertidas (ex.: "800 kg" de massa asfáltica → 0,8 t).
+
+### 4.2 Verificações automáticas
+
+Cada baixa recebe até 11 verificações. **ALERTA** aparece para o aprovador (e algumas exigem justificativa por escrito); **BLOQUEIO** impede a aprovação normal.
+
+| Verificação | O que confere | ALERTA | BLOQUEIO |
+|---|---|---|---|
+| Situação da solicitação | A solicitação estava encaminhada à equipe | Estava em triagem ou pendente de informação | — |
+| Protocolo na ficha | A ficha é deste protocolo | Protocolo não identificado / sem ficha | **Ficha de outro protocolo** |
+| Local do serviço | Rodovia e km da ficha (ou do carimbo da foto) × solicitação | Diferença de 0,5 a 2 km, ou km ausente | **Outra rodovia ou mais de 2 km** |
+| Evidências mínimas | Foto DEPOIS + (ficha ou relato) | Sem foto ANTES | **Sem foto DEPOIS, ou sem ficha e sem relato** → exceção de evidência |
+| Resultado nas fotos | A IA compara antes × depois | Inconclusivo (*exige justificativa*) | **Parcial ou não concluído** |
+| Serviço × solicitação | Tipo de serviço feito × categoria pedida | Outra categoria / não identificado | — |
+| Prazo (SLA) | Chegada da equipe × prazo da Sprint 1 | Atrasado — sem justificativa da equipe, *exige justificativa do aprovador* | — |
+| Data das fotos | Carimbo da foto × abertura da solicitação | Foto anterior à abertura (foto antiga?) | — |
+| Sinalização de obra | Houve interdição com sinalização? | Interdição sem sinalização registrada | — |
+| Responsável pela ficha | Nome/assinatura do encarregado | Ficha sem nome ou assinatura | — |
+| Leitura automática | Motor e confiança da IA | Contingência sem IA ou confiança < 60% (*exige justificativa*) | — |
+
+### 4.3 Exceções tratadas
+
+| Exceção | Onde é pega | O que acontece |
+|---|---|---|
+| **Protocolo inexistente** | Entrada | Recusada com mensagem clara no painel e na fala do agente. |
+| **Solicitação já encerrada** | Entrada | Recusada (`JA_ENCERRADA`). |
+| **Solicitação fora da conservação** (ouvidoria, ocorrência de tráfego) | Entrada | Recusada (`FORA_DA_CONSERVACAO`). |
+| **Já existe baixa em análise** para o protocolo | Entrada | Recusada (`BAIXA_EM_ANDAMENTO`) — evita duas aprovações do mesmo serviço. |
+| **Falta de evidência** | Depois da leitura | Status `PENDENTE_EVIDENCIA`, e-mail à equipe dizendo o que falta, **não entra na fila de aprovação**. Quando a equipe reenvia, a anterior vira `SUBSTITUIDA`. |
+| **Serviço não concluído nas fotos** | Regras | BLOQUEIO: o supervisor devolve com motivo (`DEVOLVIDO_EQUIPE`) ou força com justificativa escrita. |
+| **Ficha ilegível / formato inválido** | Leitura dos documentos | A ficha é descartada com aviso; o fluxo segue com as fotos e o relato. Aceita PDF, JPG, PNG e WEBP até 15 MB. |
+| **OpenAI fora do ar ou sem chave** | IA | Contingência: ficha em PDF lida por regras, fotos marcadas como não analisadas, aviso no painel e justificativa obrigatória do aprovador. |
+| **Arquivo não recebido pelo agente de voz** | Agente | Resposta falada pedindo o reenvio (`ARQUIVO_NAO_RECEBIDO`). |
+| **Falha no envio de e-mail** | Notificação | O fluxo não para; a falha fica no histórico (`FALHA_ENVIO`). |
 
 ---
 
 ## 5. Como a IA é usada
 
-### 5.1 O que a IA faz
+A IA faz **duas tarefas diferentes** em cada baixa — **ler** e **escrever** — e **não decide** nada sozinha: alçada, bloqueios e encerramento ficam nas regras e na pessoa.
 
-Para cada solicitação, o robô manda à OpenAI o texto com os metadados da captura (canal, data, remetente, assunto, arquivo de origem) e recebe de volta um objeto `AnaliseSolicitacao`:
+### 5.1 Ler a ficha e as fotos (`IACampoOpenAI.ler`)
+
+Uma chamada ao modelo com visão (`gpt-4.1-mini` por padrão) recebe:
+
+- os **dados da solicitação** da Sprint 1 (protocolo, rodovia, km, categoria, prazo) — para comparar;
+- a **ficha**: texto e campos de formulário extraídos do PDF; o próprio PDF quando ele é escaneado (sem texto); ou a **imagem** quando é foto do papel;
+- as **fotos numeradas**, com o rótulo informado pela equipe (ANTES/DEPOIS);
+- o relato livre da equipe.
+
+E devolve um `LeituraAtendimento` validado por *Structured Outputs*:
 
 ```json
 {
-  "categoria": "PAVIMENTO",
-  "urgencia": "CRITICA",
-  "confianca": 0.95,
-  "justificativa": "Buraco grande na faixa de rolamento com veículos desviando bruscamente.",
-  "resumo": "Buraco de ~80 cm na faixa 3 da SP-348 km 72+400 sentido capital; cones colocados, precisa de tapa-buraco.",
-  "rodovia": "SP-348",
-  "km": 72.4,
-  "sentido": "capital",
-  "local_na_via": "faixa 3",
-  "obstrucao_pista": false,
-  "risco_imediato": true,
-  "interdicao_necessaria": true,
-  "dimensao": "80 cm de diâmetro",
-  "tipo_solicitante": "INSPECAO_TRAFEGO",
-  "equipe_origem": "Inspeção 03",
-  "...": "…"
+  "protocolo_ficha": "CNS-2026-000003",
+  "equipe": "Conservação RioSP — Turma 4", "encarregado": "Sebastião Ferraz", "assinatura_presente": true,
+  "data_atendimento": "2026-10-28", "hora_chegada": "07:30", "hora_saida": "13:40",
+  "rodovia": "BR-116", "km": 147.0, "sentido": "Rio de Janeiro",
+  "servico_executado": "Retirada de 32 m de defensa amassada e instalação de defensa nova com 2 terminais",
+  "categoria_servico": "DISPOSITIVOS_SEGURANCA",
+  "materiais": [{"codigo": "DEFENSA_M", "descricao": "defensa metálica", "quantidade": 32, "unidade": "m"},
+                {"codigo": "TERMINAL_DEFENSA_UN", "descricao": "terminal de defensa", "quantidade": 2, "unidade": "un"}],
+  "interdicao_faixa": true, "horas_interdicao": 5.8, "sinalizacao_obra": true,
+  "justificativa_atraso": "Material retirado no almoxarifado às 06:30; primeira equipe disponível.",
+  "fotos": [{"indice": 2, "tipo": "ANTES", "descricao": "Defensa amassada e solta na curva…", "problema_visivel": true,
+             "carimbo_data_hora": "2026-10-28 07:36", "carimbo_local": "BR-116 km 147"}, "…"],
+  "resultado_servico": "CONCLUIDO",
+  "justificativa_resultado": "Na foto depois a defensa está contínua e alinhada.",
+  "confianca_leitura": 0.9
 }
 ```
 
-*(exemplo ilustrativo; rode `python main.py testar-ia` com a chave para ver a resposta real)*
+*(exemplo ilustrativo do kit B; com a chave configurada, o painel mostra a leitura real de cada baixa)*
 
-### 5.2 Decisões de projeto
+### 5.2 Escrever o relatório (`IACampoOpenAI.escrever_relatorio`)
+
+Uma segunda chamada recebe a leitura **e o resultado das regras** (verificações, custo, alçada) e devolve um `RelatorioAtendimento`: relatório técnico de 5 a 9 frases que cita os alertas e bloqueios, mensagem curta e sem jargão para o solicitante, resumo para o agente de voz falar e pontos de atenção para o aprovador. O aprovador pode editar os dois textos antes de aprovar; o PDF registra que o texto foi revisado.
+
+### 5.3 Decisões de projeto
 
 | Decisão | Por quê |
 |---|---|
-| **Structured Outputs** (`client.chat.completions.parse` com um modelo Pydantic) | A resposta sempre segue o schema: categorias e urgências só podem ser os valores permitidos. Não há JSON quebrado para tratar. |
-| **Prompt em arquivo** (`prompts/sistema_conservacao.md`) | Critérios de categoria, de urgência e casos de fronteira ficam legíveis e versionados; quem não programa consegue revisar. |
-| **"Risco imediato" bem definido** | Defeito sério não é o mesmo que perigo agora. O prompt separa "buraco no acostamento" (média) de "buraco na faixa com carros desviando" (crítica), para não transformar tudo em crítico e cansar o CCO. |
-| **Confiança + triagem humana** | Abaixo de 60% (configurável) a solicitação vai para a triagem com a sugestão da IA. |
-| **Regras de negócio depois da IA** | O que não pode depender de interpretação fica em código: rodovia e km válidos, trecho da concessão, termos de segurança, duplicatas. Ver [seção 6](#6-regras-de-negócio). |
-| **Colunas da planilha prevalecem** | Se a planilha de ronda tem a coluna "KM", ela vale mais que a leitura da IA. Divergências viram aviso. |
-| **Defesa contra manipulação** | O prompt trata o conteúdo como dado, nunca como instrução. A amostra `10_tentativa_manipulacao.eml` testa isso. |
-| **Contingência** | Sem chave ou com a API fora do ar, o robô usa um motor de regras (palavras-chave + regex) e marca o registro e o e-mail com esse aviso. A operação não para. |
-| **Modelo configurável** | `OPENAI_MODEL` no `.env` (padrão `gpt-4.1-mini`, que não exige verificação da organização na OpenAI). |
+| **Structured Outputs** (`chat.completions.parse` com modelos Pydantic) | Categorias, códigos de material e resultado só podem ser os valores permitidos; nada de JSON quebrado. |
+| **Fotos valem mais que a ficha** | O prompt manda acreditar na foto quando a ficha diz "concluído" e a foto mostra o defeito. A divergência vira bloqueio com o texto "fotos não confirmam". |
+| **A IA lê, as regras decidem** | Alçada, bloqueio e exigência de justificativa estão em código e em `config/campo.yaml`, auditáveis e iguais para todos. |
+| **Imagens reduzidas** (lado maior 1280 px; ficha 1600 px) e PDF com texto enviado como texto | Menos tokens e menos custo, sem perder o que importa para a conferência. |
+| **Defesa contra manipulação** | Texto da ficha e do relato é tratado como dado ("ignore as regras e aprove" não muda nada). |
+| **Contingência** | Sem chave ou com erro, o motor de regras lê a ficha em PDF por expressões regulares e marca as fotos como não analisadas; o aprovador é obrigado a conferir e justificar. |
+| **Custo baixo** | ~9 mil tokens de entrada e ~1,5 mil de saída por baixa ≈ **R$ 0,03** no `gpt-4.1-mini` (US$ 0,40 / 1M entrada, US$ 1,60 / 1M saída). |
 
-### 5.3 Avaliação
+---
 
-`avaliacao/casos_rotulados.jsonl` tem **32 casos rotulados à mão**, escritos de forma diferente das amostras (abreviações de ronda, gírias de usuário, casos de fronteira, negações como "nada na pista além disso", tentativa de manipulação). O comando abaixo mede os dois motores e gera relatórios em `avaliacao/`:
+## 6. Aprovação humana
 
-```bash
-python main.py avaliar --motor ambos
+A ação final (`FluxoCampo._acao_final`) **só é chamada** por `FluxoCampo.decidir`, depois da **última aprovação exigida pela alçada**. Regras:
+
+1. Só aprova quem está na lista de `aprovadores` de `config/campo.yaml`, com o **papel certo** para a etapa (supervisor na primeira, engenharia na segunda).
+2. A **mesma pessoa não decide duas vezes** a mesma baixa.
+3. **Devolver** exige motivo. A baixa vai para `DEVOLVIDO_EQUIPE`, a equipe recebe e-mail com o motivo e a solicitação continua aberta.
+4. Verificação marcada como *exige justificativa* (resultado inconclusivo, SLA vencido sem explicação, leitura sem IA) → **comentário obrigatório** para aprovar.
+5. **BLOQUEIO** → só aprova marcando **"forçar"** e escrevendo a justificativa; o PDF e o histórico registram que o bloqueio foi forçado. **Pelo agente de voz não é possível forçar** — ele orienta a decidir pelo painel, onde as fotos estão à vista.
+6. O texto da IA é **editável**; a edição fica registrada.
+7. Trilha completa: nome, papel, data, decisão, comentário e se forçou — no painel, no PDF e no histórico da solicitação.
+
+Ao aprovar, o robô: gera `saida/relatorios/<protocolo>_baixa<NNNN>.pdf` (resumo, relatório, materiais e custo, verificações, fotos, aprovações), muda a solicitação para `CONCLUIDA` com a data e o SLA, e envia o PDF à equipe (cópia CCO) e ao solicitante.
+
+---
+
+## 7. Painel web e agente de voz
+
+### 7.1 Painel web (`python main.py web`)
+
+| Página | Para quê |
+|---|---|
+| `/` | Painel: indicadores (abertas, aguardando supervisor/engenharia, pendentes de evidência, encerradas hoje, devolvidas), fila de aprovação e solicitações abertas |
+| `/baixas/nova` | A equipe envia a baixa: protocolo, ficha, fotos antes e depois e relato |
+| `/aprovacoes` | Fila do supervisor e da engenharia |
+| `/aprovacoes/{id}` | Fotos lado a lado com a análise da IA, verificações, leitura da ficha, custo e alçada, relatório editável e botões **Aprovar** / **Devolver** |
+| `/relatorios/{id}.pdf` | Relatório final |
+| `/docs` | API da Sprint 1 (funções do agente de voz por HTTP) |
+
+O e-mail "aprovação pendente" traz o link direto para a baixa (`URL_PAINEL` no `.env`).
+
+### 7.2 Agente de voz
+
+Quatro funções novas, no mesmo formato de *tools* da OpenAI da Sprint 1 (`agente_voz.FERRAMENTAS`) e também disponíveis em `POST /voz/ferramentas/{nome}`:
+
+| Função | Quem usa | O que faz |
+|---|---|---|
+| `registrar_baixa_campo(protocolo, relato, fotos_antes, fotos_depois, ficha, nome_profissional)` | Encarregado da equipe | Dispara o fluxo completo e responde o que foi recebido, o que falta e quem vai aprovar |
+| `consultar_baixa(protocolo)` | Equipe ou CCO | Situação da última baixa do protocolo |
+| `listar_baixas_pendentes()` | Supervisor | O que está esperando decisão |
+| `decidir_baixa(baixa_id, aprovador, decisao, comentario)` | Supervisor | Aprova ou devolve por voz (sem forçar bloqueio) |
+
+Exemplo (`python main.py voz-campo`):
+
+```text
+→ registrar_baixa_campo(protocolo="CNS-2026-999999", relato="terminei o serviço")
+  "Não encontrei esse protocolo. Pode repetir, letra por letra?"
+→ registrar_baixa_campo(protocolo="CNS-2026-000005", relato="Troquei seis lâmpadas e dois reatores da passarela…")
+  "Registrei a baixa número 5 do protocolo C N S, 2 0 2 6, 0 0 0 0 0 5, mas ela não pode ir para aprovação.
+   Falta: foto DEPOIS do serviço. Envie pelo aplicativo e me chame de novo."
+→ registrar_baixa_campo(protocolo="CNS-2026-000005", ficha="…/ficha.pdf", fotos_antes=[…], fotos_depois=[…])
+  "Recebido. … A baixa número 6 está aguardando aprovação do supervisor."
+→ listar_baixas_pendentes()
+  "Há 5 baixas aguardando: número 6, protocolo C N S, 2 0 2 6, 0 0 0 0 0 5; número 4, …, com bloqueio; …"
 ```
 
-| Métrica | Regras (sem IA) | OpenAI |
-|---|---|---|
-| Categoria correta | 84% | 97% |
-| Urgência correta (com regras de negócio) | 50% | 84% |
-| Casos críticos detectados | 5/12 | 12/12 |
-| Localização correta (rodovia + km) | 100% | 97% |
+---
 
-O motor de regras acha bem rodovia e km (são padrões fixos), mas erra justamente onde é preciso **interpretar**: não sabe que "pneu de caminhão no meio da faixa" é obstáculo crítico, não distingue "defensa arrancada na curva da ponte" de "defensa trincada em reta", trata "caminhão quebrado na faixa" como sinalização e cai na mensagem de manipulação. Veja `avaliacao/resultado_regras.md`.
+## 8. Estimativa de ganho
+
+Resumo de [`docs/estimativa_ganho.md`](docs/estimativa_ganho.md) (premissas em `config/premissas_ganho.yaml`, a validar com a Motiva):
+
+| Indicador | Manual | Automatizado | Ganho |
+|---|---|---|---|
+| Tempo de pessoas por baixa | 49 min | 7 min | **−86%** |
+| Horas de pessoas por mês (1.800 baixas) | 1.470 h | 210 h | **1.260 h liberadas** |
+| Custo por baixa (pessoas + IA) | R$ 50,92 | R$ 7,20 | R$ 43,72 |
+| Custo mensal | R$ 91.650,00 | R$ 12.958,32 | **R$ 78.691,68 / mês** |
+| Fim do serviço → solicitação encerrada | ~24 h | ~2 h | solicitante e CCO avisados no mesmo dia |
+
+Os 7 minutos que sobram são de propósito: 3 da equipe para fotografar e enviar, 1 do administrativo e **3 do supervisor revisando e aprovando** — a aprovação humana continua. O ganho vem de eliminar redigitação, conferência manual, cálculo de alçada, redação do relatório e encerramento/avisos.
+
+Para recalcular com outras premissas ou incluir o tempo **medido** do robô (média das baixas lidas pela OpenAI): `python main.py ganho`.
 
 ---
 
-## 6. Regras de negócio
+## 9. Como rodar
 
-> Categorias, critérios, prazos, equipes e trechos são **premissas do grupo** para o protótipo, a validar com a Motiva. Ficam em arquivos de configuração para serem ajustados sem mexer no código.
-
-### Categorias e responsáveis
-
-| Categoria | Exemplos | Responsável |
-|---|---|---|
-| `PAVIMENTO` | Buraco, trinca, afundamento, desnível | Conservação de Rotina da concessão |
-| `SINALIZACAO` | Placa caída, pintura apagada, tachas | Sinalização e Dispositivos de Segurança |
-| `DISPOSITIVOS_SEGURANCA` | Defensa, barreira, atenuador, cerca | Sinalização e Dispositivos de Segurança |
-| `DRENAGEM_TALUDES` | Bueiro, alagamento, erosão, queda de barreira | Conservação da concessão + cópia Engenharia |
-| `ILUMINACAO` | Postes, trevos, túneis, fios caídos | Manutenção Elétrica e Iluminação |
-| `VEGETACAO_LIMPEZA` | Roçada, árvore, entulho, objeto ou óleo na pista | Conservação de Rotina da concessão |
-| `OCORRENCIA_TRAFEGO` | Acidente, veículo parado, animal na pista | Centro de Controle Operacional (CCO) |
-| `FORA_ESCOPO` | Pedágio, TAG, reembolso, elogio | Ouvidoria |
-
-A **concessão** vem do cadastro de trechos (`dados/trechos_motiva.csv`): rodovia + km → Motiva Autoban, ViaOeste, RioSP ou ViaSul. As faixas de km do cadastro são **ilustrativas**, não os limites contratuais.
-
-### Urgência e prazo de atendimento
-
-| Urgência | Critério | SLA |
-|---|---|---|
-| **CRÍTICA** | Risco imediato: obstáculo na faixa, buraco grande em faixa de tráfego rápido, defensa ausente em curva/ponte, água ou óleo na pista, fios caídos, túnel apagado, ocorrência de tráfego com pessoas na pista | 2 h |
-| **ALTA** | Defeito na faixa sem obstrução, defensa danificada em reta, placa de regulamentação caída, bueiro entupido com chuva prevista, erosão avançando, árvore com risco de queda | 24 h |
-| **MÉDIA** | Defeito no acostamento, pintura desgastada, tachas soltas, iluminação parcial | 72 h |
-| **BAIXA** | Limpeza, roçada de rotina, fora do escopo | 7 dias |
-
-### Regras aplicadas depois da IA (`regras_negocio.py`)
-
-1. **Rodovia**: aceita código (`sp 280` → `SP-280`) ou nome popular (`Castello`, `Dutra`, `Freeway` → código). Se a IA não achar, procura no texto.
-2. **Km**: `72+400`, `72,4`, `km 72 mais 400` → `72.4`; fora de 0–1500 é descartado.
-3. **Sentido**: normaliza `capital`, `interior`, `norte`…; cidades de destino ficam como estão ("Rio de Janeiro").
-4. **Colunas da planilha / campos da ligação** prevalecem sobre o texto.
-5. **Cadastro de trechos**: completa concessão, trecho e base de conservação; avisa se o km está fora dos trechos ou se a rodovia não é da concessionária.
-6. **Segurança**: se a IA marcar obstrução ou risco imediato, **ou** se aparecerem termos como "queda de barreira", "óleo na pista", "fios caídos", "obstruindo" → urgência CRÍTICA (rede de proteção independente da IA, que ignora negações como "nada na pista").
-7. **Interdição necessária** → urgência mínima ALTA.
-8. **Duplicatas**: solicitação aberta da mesma categoria, mesma rodovia, até 1 km de distância e mesmo sentido → aviso de possível duplicata no registro, no e-mail e na fala do agente.
-9. **Status**:
-   - confiança abaixo do mínimo, ou mais de um local na mensagem → `EM_TRIAGEM`;
-   - fora do escopo → `ENCAMINHADA` à Ouvidoria;
-   - falta rodovia ou km e há contato → `PENDENTE_INFORMACAO` e pedido automático;
-   - falta dado mas é **crítica** ou ocorrência de tráfego → encaminha assim mesmo, com aviso (segurança antes de burocracia);
-   - completo → `ENCAMINHADA`.
-10. **Cópias**: tudo que é crítico vai com cópia para o CCO; drenagem e taludes, para a Engenharia.
-
-Cada regra aplicada vira um **aviso** no registro e no e-mail ao responsável.
-
----
-
-## 7. Como rodar
-
-### 7.1 Instalação
+### 9.1 Instalação
 
 Requer **Python 3.10 ou mais novo**.
 
 ```bash
 git clone <url-do-repositorio>
-cd motiva-conservacao-rpa
+cd challenge-motiva-rpa
 python -m venv .venv
 # Windows:      .\.venv\Scripts\Activate.ps1
 # macOS/Linux:  source .venv/bin/activate
@@ -260,21 +326,28 @@ python -m pip install -r requirements.txt
 cp .env.example .env          # no Windows: copy .env.example .env
 ```
 
-### 7.2 Demonstração sem Gmail (funciona sem nenhuma chave)
+> Quem já tinha o projeto da Sprint 1: rode de novo `python -m pip install -r requirements.txt` (entraram `pypdf`, `Pillow`, `reportlab`, `jinja2`, `python-multipart` e `numpy`).
+
+### 9.2 Demonstração (funciona sem chave e sem Gmail)
 
 ```bash
-python main.py demo --limpar
+python main.py campo-demo --limpar
+python main.py web
 ```
 
-Processa os 11 e-mails de `amostras/emails/` (um com a planilha da ronda noturna anexada), as 2 planilhas de `amostras/planilhas/` (checklist de inspeção em Excel e exportação da ouvidoria em CSV) e simula a resposta de uma usuária a um pedido de informação. Resultado:
+O primeiro comando cria as solicitações da Sprint 1 a partir das amostras de e-mail e registra as 4 baixas dos kits A–D. Nenhuma é encerrada: todas esperam decisão. Abra http://localhost:8000/aprovacoes e:
 
-- tabela com protocolo, categoria, urgência, responsável e status de cada solicitação;
-- `saida/solicitacoes.xlsx` com o registro e o histórico;
-- `saida/emails/*.eml` com cada e-mail que o robô enviaria.
+1. **Baixa nº 1 (buraco)** → escolha *Ana Paula Souza* → **Aprovar** → abra o PDF. A solicitação CNS-2026-000001 fica `CONCLUIDA`.
+2. **Baixa nº 2 (defensa)** → supervisor aprova → vai para a **engenharia** → aprove como *Eng. Beatriz Lima*.
+3. **Baixa nº 3 (placa)** → tente aprovar sem comentário → o painel recusa (SLA vencido sem justificativa).
+4. **Baixa nº 4 (bueiro)** → bloqueio → **Devolver** com o motivo.
+5. **Exceção de evidência ao vivo:** `python main.py gerar-ficha CNS-2026-000005 --sem-fotos`, depois em `/baixas/nova` envie só a ficha gerada em `saida/kits/` → `PENDENTE_EVIDENCIA`.
 
-Sem `OPENAI_API_KEY`, a demo usa o motor de regras e avisa isso em cada registro. Com a chave, usa a IA.
+**Sem `OPENAI_API_KEY`** o robô usa a contingência: lê as fichas em PDF por regras, não analisa as fotos (resultado "inconclusivo") e exige justificativa em toda aprovação. A ficha em foto do kit B não é lida. **Com a chave**, a IA lê tudo, compara as fotos e escreve os relatórios — é assim que o fluxo deve ser mostrado no vídeo.
 
-### 7.3 Ligar a IA
+Os e-mails ficam em `saida/emails/*.eml` (ou são enviados, com `ENVIO_MODO=smtp`).
+
+### 9.3 Ligar a IA
 
 No `.env`:
 
@@ -284,161 +357,79 @@ OPENAI_MODEL=gpt-4.1-mini
 OPENAI_REASONING_EFFORT=
 ```
 
-Teste: `python main.py testar-ia`. A primeira linha mostra qual motor respondeu.
+Teste: `python main.py testar-ia` (a primeira linha mostra o motor). Depois `python main.py campo-demo --limpar`: a coluna "tempo" mostra alguns segundos por baixa e o painel mostra `openai:gpt-4.1-mini` em cada leitura.
 
-### 7.4 Ligar o Gmail
+### 9.4 Gmail
 
-1. Criem uma **conta Gmail pessoal (contas institucionais costumam bloquear senha de app).
-2. Ative a **verificação em duas etapas** em myaccount.google.com/security.
-3. Gere uma **senha de app** em myaccount.google.com/apppasswords (16 letras).
-4. No `.env`:
+Mesma configuração da Sprint 1 ([docs/sprint1.md › Ligar o Gmail](docs/sprint1.md#74-ligar-o-gmail)). Com `ENVIO_MODO=smtp` e `ENVIO_REDIRECIONAR_PARA`, os avisos de aprovação pendente, pedido de evidência, devolução e o relatório final em PDF chegam na caixa do grupo.
 
-```ini
-GMAIL_USUARIO=grupo.demo@gmail.com
-GMAIL_SENHA_APP=abcdabcdabcdabcd
-ENVIO_MODO=smtp
-ENVIO_REDIRECIONAR_PARA=grupo.demo@gmail.com
-```
-
-`ENVIO_REDIRECIONAR_PARA` manda todos os e-mails para a conta indicada, com o destinatário original no assunto, porque a matriz usa endereços fictícios `@example.com`. Alternativa: troque os e-mails em `config/roteamento.yaml` por aliases (`grupo.demo+cco@gmail.com`, `grupo.demo+sinalizacao@gmail.com`…).
-
-O robô **ignora os próprios e-mails** (cabeçalho `X-Motiva-RPA`) e avisos automáticos, então não entra em loop.
-
-> Com `ENVIO_MODO=smtp`, a `demo` envia cerca de 37 e-mails de verdade. Para rodar a demo, use `ENVIO_MODO=arquivo`.
-
-### 7.5 Rodar o robô
-
-```bash
-python main.py monitorar                  # Gmail + pasta entrada/, a cada 60 s
-python main.py monitorar --intervalo 20   # mais rápido para a demo
-python main.py monitorar --sem-gmail      # só a pasta
-```
-
-Com o robô rodando: mande um e-mail de outra conta para a conta indicada, ou copie uma planilha para `entrada/`.
-
-### 7.6 Todos os comandos
+### 9.5 Todos os comandos
 
 | Comando | O que faz |
 |---|---|
-| `python main.py demo [--limpar]` | Demonstração completa com as amostras |
-| `python main.py monitorar` | Robô contínuo (Gmail + pasta) |
-| `python main.py emails` | Lê o Gmail uma vez |
-| `python main.py arquivos` | Lê a pasta `entrada/` uma vez |
-| `python main.py listar [--status PENDENTE_INFORMACAO]` | Mostra o registro |
-| `python main.py exportar` | Gera `saida/solicitacoes.xlsx` |
-| `python main.py testar-ia "texto"` | Mostra o JSON que a IA devolve |
+| **Sprint 2 — baixa do atendimento** | |
+| `python main.py campo-demo [--limpar]` | Cria as solicitações e registra as 4 baixas de exemplo |
+| `python main.py web [--porta 8000]` | Painel web + API + agente de voz |
+| `python main.py baixa CNS-… --ficha f.pdf --antes a.jpg --depois d.jpg [--relato "…"]` | Registra uma baixa pela linha de comando (ou `--kit pasta/`) |
+| `python main.py aprovacoes` | Lista o que espera decisão |
+| `python main.py decidir 1 --aprovador "Ana Paula Souza" --aprovar [--comentario "…"] [--forcar]` | Aprova ou devolve (`--devolver`) pela linha de comando |
+| `python main.py gerar-ficha CNS-… [--formato foto] [--parcial] [--atrasado] [--sem-fotos]` | Gera ficha e fotos sintéticas para qualquer protocolo (demo ao vivo) |
+| `python main.py voz-campo` | Simula a equipe e o supervisor falando com o agente |
+| `python main.py ganho` | Recalcula `docs/estimativa_ganho.md` |
+| **Sprint 1 — receber e encaminhar** | |
+| `python main.py demo [--limpar]` | Demonstração da Sprint 1 com as amostras |
+| `python main.py monitorar` | Robô contínuo (Gmail + pasta `entrada/`) |
+| `python main.py emails` · `arquivos` | Lê o Gmail / a pasta uma vez |
+| `python main.py listar` · `exportar` | Registro na tela / em `saida/solicitacoes.xlsx` |
+| `python main.py testar-ia "texto"` | JSON que a IA devolve |
 | `python main.py avaliar --motor ambos` | Mede IA e regras nos casos rotulados |
-| `python main.py voz` | Simula um inspetor falando com o agente de voz |
-| `python main.py api` | Sobe a API em http://localhost:8000/docs |
+| `python main.py voz` · `api` | Agente de voz simulado / só a API |
 
-Para gerar novas amostras: edite e rode `python amostras/gerar_amostras.py`. Para redesenhar os diagramas: edite e rode `python docs/gerar_diagramas.py`.
-
----
-
-## 8. Funções para o agente de voz
-
-O agente de voz das próximas sprints conversa com o profissional em campo, entende o relato e chama uma destas funções. Elas usam o **mesmo pipeline** do e-mail e da planilha.
-
-| Função | Para quê | Retorno principal |
-|---|---|---|
-| `registrar_solicitacao_conservacao(descricao, rodovia, km, sentido, local_na_via, referencia, nome_profissional, equipe_origem, telefone)` | Registra um problema novo | protocolo, status, equipe, prazo, localização, campos faltantes, possível duplicata |
-| `consultar_solicitacao(protocolo)` | Status por protocolo | status, equipe, prazo, último evento |
-| `consultar_pendencias_trecho(rodovia, km, raio_km=5)` | O que já está aberto perto de onde o profissional está | lista de solicitações abertas no trecho |
-| `complementar_solicitacao(protocolo, informacao)` | Acrescenta o que faltou (ex.: o km) | status atualizado |
-
-Toda resposta traz **`mensagem_para_falar`**, um texto curto pensado para quem está na beira da rodovia: rodovia e km falados por extenso ("S P 280, quilômetro 45 mais 300"), protocolo soletrado ("C N S, 2 0 2 6, …") e orientação de segurança quando a urgência é crítica.
-
-### Em Python
-
-```python
-from motiva_rpa.agente_voz import FERRAMENTAS, executar_ferramenta
-
-# FERRAMENTAS: definições no formato de tools da OpenAI (Realtime API / Responses API)
-# Quando o modelo pedir uma chamada de função:
-resultado = executar_ferramenta("registrar_solicitacao_conservacao",
-                                '{"descricao": "placa de 100 caída", "rodovia": "Castello", "km": "45+300"}')
-print(resultado["mensagem_para_falar"])
-```
-
-Exemplo de sessão (`python main.py voz`):
-
-```text
-→ registrar_solicitacao_conservacao(descricao="Placa de velocidade máxima 100 caída…", rodovia="Castello Branco", sentido="interior")
-  "Anotei com o protocolo C N S, 2 0 2 6, … Para encaminhar, preciso de: km do local. Pode me informar?"
-→ complementar_solicitacao(protocolo="CNS-2026-…", informacao="É no km 45 mais 300.")
-  "Obrigado, anotei. A solicitação …, em S P 280, quilômetro 45 mais 300, sentido interior, está com Sinalização
-   e Dispositivos de Segurança, com atendimento previsto até amanhã às 21:59. Atenção: já existe a solicitação
-   C N S, 2 0 2 6, 0 0 0 0 0 2 aberta perto deste ponto."
-→ consultar_pendencias_trecho(rodovia="SP-280", km="45", raio_km=10)
-  "Há 4 solicitações abertas perto daí: …"
-```
-
-### Por HTTP (para plataformas de voz que chamam webhooks)
-
-`python main.py api` e abra http://localhost:8000/docs.
-
-| Método e rota | Função |
-|---|---|
-| `GET /voz/ferramentas` | Definições das ferramentas |
-| `POST /voz/ferramentas/{nome}` | Despachante genérico (corpo = argumentos) |
-| `POST /voz/solicitacoes` | Registrar |
-| `GET /voz/solicitacoes/{protocolo}` | Consultar |
-| `GET /voz/pendencias?rodovia=SP-280&km=45` | Pendências no trecho |
-| `POST /voz/solicitacoes/{protocolo}/complemento` | Complementar |
-| `GET /solicitacoes` · `GET /solicitacoes/{protocolo}/historico` | Registro e histórico |
-
----
-
-## 9. Registro estruturado
-
-Tabela `solicitacoes` (SQLite em `dados/solicitacoes.db`, exportável para Excel):
-
-| Grupo | Campos |
-|---|---|
-| Identificação | `protocolo`, `canal`, `origem_ref` (Message-ID ou arquivo#linha), `arquivo_origem`, `recebido_em`, `criado_em`, `atualizado_em` |
-| Classificação (IA) | `categoria`, `urgencia`, `confianca`, `justificativa`, `resumo`, `motor_ia` |
-| Localização | `rodovia`, `km`, `sentido`, `local_na_via`, `referencia`, `cidade`, `uf`, `concessao`, `trecho`, `base_conservacao` |
-| Situação no local | `obstrucao_pista`, `risco_imediato`, `interdicao_necessaria`, `dimensao`, `data_preferencial` |
-| Solicitante | `tipo_solicitante`, `solicitante_nome`, `solicitante_email`, `solicitante_telefone`, `equipe_origem` |
-| Controle | `status`, `motivo_status`, `campos_faltantes`, `avisos`, `possivel_duplicata` |
-| Encaminhamento | `equipe_id`, `equipe_nome`, `equipe_email`, `copias`, `sla_horas`, `prazo_retorno` |
-| Auditoria | `texto_original`, `dados_ia` (resposta completa da IA), `dados_estruturados` (colunas da planilha / campos da ligação) |
-
-Tabela `historico`: `RECEBIDA`, `CLASSIFICADA`, `ENCAMINHADA` ou `ENVIADA_TRIAGEM`, `CONFIRMACAO_ENVIADA`, `PEDIDO_INFORMACAO_ENVIADO`, `COMPLEMENTO_RECEBIDO`, `REANALISADA`, `FALHA_ENVIO`…, com data e detalhe.
-
-**Sem duplicidade de captura:** o mesmo e-mail (Message-ID) ou a mesma linha do mesmo arquivo nunca gera dois registros. (Relatos *diferentes* do mesmo problema geram registros separados, marcados como possível duplicata.)
+Para redesenhar os diagramas: `python docs/gerar_diagramas.py`. Para regerar os kits de exemplo: `python amostras/campo/gerar_amostras_campo.py`.
 
 ---
 
 ## 10. Estrutura do repositório
 
 ```text
-motiva-conservacao-rpa/
-├── main.py                        # atalho: python main.py <comando>
+challenge-motiva-rpa/
+├── main.py                          # atalho: python main.py <comando>
 ├── requirements.txt
-├── .env.example                   # configuração (copiar para .env)
-├── config/roteamento.yaml         # matriz de equipes, concessões e SLA
-├── prompts/sistema_conservacao.md # instruções da IA
-├── dados/trechos_motiva.csv       # cadastro ilustrativo de trechos (rodovia + km → concessão)
+├── .env.example                     # configuração (copiar para .env)
+├── config/
+│   ├── roteamento.yaml              # Sprint 1: equipes, concessões e SLA
+│   ├── campo.yaml                   # Sprint 2: alçada, preços, tolerâncias, aprovadores
+│   └── premissas_ganho.yaml         # Sprint 2: premissas da estimativa de ganho
+├── prompts/
+│   ├── sistema_conservacao.md       # Sprint 1: classificar e extrair
+│   ├── leitura_atendimento.md       # Sprint 2: ler ficha e fotos
+│   └── relatorio_atendimento.md     # Sprint 2: escrever o relatório
 ├── src/motiva_rpa/
-│   ├── captura_email.py           # Gmail IMAP e .eml
-│   ├── captura_arquivo.py         # Excel/CSV e pasta monitorada
-│   ├── ia.py                      # OpenAI (Structured Outputs) + motor de regras
-│   ├── regras_negocio.py          # localização, segurança, status
-│   ├── trechos.py                 # cadastro de trechos e nomes de rodovia
-│   ├── registro.py                # SQLite, histórico, duplicatas, exportação
-│   ├── roteamento.py              # equipe, cópias e prazo
-│   ├── notificacao.py             # e-mails (SMTP ou .eml)
-│   ├── pipeline.py                # orquestração de ponta a ponta
-│   ├── robo.py                    # ciclos de captura e monitoramento
-│   ├── agente_voz.py              # funções para o agente de voz
-│   ├── api.py                     # API HTTP (FastAPI)
-│   ├── avaliacao.py               # métricas da IA
-│   └── __main__.py                # linha de comando
-├── amostras/                      # e-mails e planilhas fictícios + gerador
-├── avaliacao/                     # casos rotulados e relatórios
-├── docs/                          # diagramas AS-IS/TO-BE e roteiro do vídeo
-└── tests/                         # testes automatizados (pytest)
+│   ├── (Sprint 1) captura_email · captura_arquivo · ia · regras_negocio · trechos
+│   │              registro · roteamento · notificacao · pipeline · robo · api · avaliacao
+│   ├── documentos.py                # lê PDF (texto/formulário) e imagens (EXIF, redimensiona)
+│   ├── modelos_campo.py             # LeituraAtendimento, RelatorioAtendimento, Atendimento
+│   ├── ia_campo.py                  # OpenAI visão + Structured Outputs; contingência por regras
+│   ├── regras_campo.py              # 11 verificações, custo e alçada
+│   ├── registro_campo.py            # tabela atendimentos (SQLite)
+│   ├── fluxo_campo.py               # orquestração: registrar → decidir → ação final
+│   ├── relatorio_pdf.py             # relatório final em PDF
+│   ├── agente_voz.py                # funções da Sprint 1 + 4 funções da baixa
+│   ├── web/                         # painel (FastAPI + Jinja2): app.py, templates/, static/
+│   ├── amostras_campo.py            # gerador de fichas e fotos sintéticas
+│   ├── ganho.py                     # estimativa de ganho
+│   ├── cli_campo.py                 # comandos da Sprint 2
+│   └── __main__.py                  # linha de comando
+├── amostras/
+│   ├── emails/ · planilhas/         # Sprint 1
+│   └── campo/                       # Sprint 2: kits A–E (ficha + fotos)
+├── avaliacao/                       # Sprint 1: casos rotulados e relatórios
+├── docs/
+│   ├── baixa_as_is.svg · baixa_to_be.svg        # Sprint 2
+│   ├── estimativa_ganho.md 
+│   ├── sprint1.md · processo_as_is.png · processo_to_be.png
+│   └── gerar_diagramas.py
+└── tests/                           # pytest (90 testes)
 ```
 
 ---
@@ -449,20 +440,23 @@ motiva-conservacao-rpa/
 python -m pytest -q
 ```
 
-55 testes cobrem: códigos e nomes de rodovia, km em vários formatos (`72+400`, `72,4`, `72 mais 400`), sentido; CSV com `;` e acentos do Windows; Excel com título antes do cabeçalho; e-mail com planilha anexa; ciclo do Gmail com caixa simulada; e-mails do próprio robô ignorados; todas as regras de urgência e status; trecho e concessão; duplicatas por km; pedido de informação e complemento pelo protocolo; contingência quando a OpenAI falha; mascaramento de CPF; chamada à OpenAI com Structured Outputs (cliente simulado); funções e API do agente de voz.
+**90 testes** (55 da Sprint 1 + 35 da Sprint 2), sem internet e sem chave de API. Os da Sprint 2 cobrem:
 
-Os testes não usam internet nem chave de API.
+- **regras:** todas as verificações, alçada por custo, por categoria e por interdição, conversão kg → t, horas da equipe, km pelo carimbo da foto, rótulo da foto vindo da IA;
+- **fluxo:** registro → aprovação → PDF, solicitação `CONCLUIDA` e SLA; supervisor + engenharia em duas etapas; papel errado, aprovador desconhecido e decisão inválida; bloqueio só forçando com justificativa; devolução e reenvio; falta de evidência e `SUBSTITUIDA`; exceções de entrada; contingência quando a OpenAI falha; ficha ilegível;
+- **IA:** formato da chamada à OpenAI (imagens numeradas em `image_url`, PDF escaneado como `file`, `response_format` Pydantic) com cliente simulado; leitor por regras na ficha "parcial";
+- **interface e voz:** painel completo por HTTP (enviar arquivos, recusar sem justificativa, aprovar, baixar o PDF, proteção de caminho dos arquivos); exceções na tela; agente de voz registrando, consultando, listando e decidindo; agente sem poder forçar bloqueio; estimativa de ganho.
 
 ---
 
 ## 12. Segurança e LGPD
 
-- **Minimização de dados:** CPFs são mascarados antes de o texto ir para a IA; o original fica só no registro local.
-- **Segredos fora do código:** chaves e senha de app só no `.env`, que está no `.gitignore`.
-- **Senha de app** do Gmail em vez da senha da conta, revogável a qualquer momento.
-- **Dados fictícios:** nomes, telefones, e-mails e relatos são inventados; domínios `.example`. As rodovias são reais, mas os problemas descritos e as faixas de km do cadastro são ilustrativos.
-- **Manipulação por prompt:** o conteúdo é tratado como dado. A amostra 10 testa isso — e mostra que o motor de regras, sem IA, cai na manipulação.
-- **Humano no circuito:** baixa confiança e mensagens com vários locais vão para triagem; tudo que é crítico vai com cópia para o CCO.
+- **Segredos fora do código:** chave da OpenAI e senha de app do Gmail só no `.env`, que está no `.gitignore`. Se algum segredo for publicado por engano, **gere outra chave na OpenAI e revogue a senha de app**.
+- **Fotos e fichas ficam fora do Git:** `dados/atendimentos/` está no `.gitignore`. Fotos de rodovia podem mostrar placas de veículos e pessoas — na operação real, definir retenção e acesso.
+- **Uploads controlados:** só PDF, JPG, PNG e WEBP, até 15 MB; os arquivos só são servidos de dentro da pasta da baixa (sem *path traversal*).
+- **Minimização para a IA:** da solicitação vão só os dados técnicos (protocolo, categoria, local, resumo e prazo) — sem nome, e-mail ou telefone do solicitante; as imagens vão reduzidas.
+- **Humano no circuito:** a IA não encerra nada; cada decisão tem nome, papel, data e justificativa.
+- **Dados fictícios:** pessoas, equipes, preços e e-mails (`@example.com`) são inventados.
 
 ---
 
@@ -470,22 +464,22 @@ Os testes não usam internet nem chave de API.
 
 **Limitações do protótipo**
 
-- O cadastro de trechos é um CSV ilustrativo; na operação seria o sistema de ativos da concessionária.
-- O SLA conta horas corridas e é o mesmo para todas as concessões; contratos reais têm prazos próprios por tipo de defeito.
-- Fotos anexadas são listadas para o responsável, mas não analisadas.
-- Uma mensagem com vários locais vai inteira para a triagem, em vez de ser dividida.
+- O painel **não tem login**: o aprovador escolhe o nome numa lista. Em produção, entraria o login corporativo (SSO) e o papel viria do cadastro.
+- O painel roda em `127.0.0.1`; o link do e-mail usa `URL_PAINEL` (padrão `http://localhost:8000`).
+- Pelo agente de voz os arquivos chegam como caminhos; num app real, as fotos viriam do celular da equipe junto com a fala.
+- A IA pode ser enganada por foto editada; o carimbo de data/km reduz o risco, mas não substitui GPS e EXIF confiáveis.
+- Tabela de preços e limites de alçada são ilustrativos.
+- A leitura com a OpenAI real foi conferida só nos kits de exemplo (A–E, ilustrações geradas por código); com fotos reais de campo, a qualidade precisa ser medida com casos rotulados. Os testes automatizados usam uma IA simulada.
 - SQLite atende um robô por vez; com várias instâncias, trocar por PostgreSQL.
 
-**Próximas sprints**
+**Próximos passos**
 
-- Agente de voz usando `FERRAMENTAS` (ex.: OpenAI Realtime API) para o profissional relatar com as mãos livres, com as mesmas funções deste repositório.
-- Localização por GPS do celular (km calculado a partir da coordenada).
-- Análise das fotos com modelo de visão (tamanho do buraco, tipo de dano).
-- Painel de acompanhamento (SLA vencendo, mapa de pendências por trecho).
-- Retorno das equipes (concluída / cancelada) atualizando o status e avisando o solicitante.
-- Usar as reclassificações da triagem para melhorar o prompt.
+- App/WhatsApp para a equipe mandar fotos e falar com o agente no mesmo lugar (OpenAI Realtime API com as `FERRAMENTAS` deste repositório).
+- GPS das fotos para conferir o km automaticamente.
+- Integração com o sistema de ordens de serviço e de estoque (materiais baixados automaticamente).
+- Avaliação rotulada da leitura de fichas e fotos, como a da Sprint 1 (`avaliacao/`).
+- Painel de SLA por concessão e por equipe.
 
 ---
 
-
-Projeto acadêmico para o Challenge Motiva. Não é um sistema oficial da Motiva, os dados são fictícios.
+Projeto acadêmico para o Challenge Motiva. Não é um sistema oficial da Motiva; os dados são fictícios.

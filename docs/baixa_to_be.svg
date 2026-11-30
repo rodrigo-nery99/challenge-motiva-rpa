@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2446" height="922" viewBox="0 0 2446 922">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475467"/></marker></defs>
+<rect width="2446" height="922" fill="#ffffff"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="700" fill="#1d2939" text-anchor="start"><tspan x="24.0" y="37.0">Sprint 2 — baixa do atendimento automatizada (TO-BE)</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#667085" text-anchor="start"><tspan x="24.0" y="56.4">Python + OpenAI (visão). A IA lê e escreve; as regras decidem a alçada; só uma pessoa aprova o encerramento. Números em verde: ganhos.</tspan></text>
+<rect x="20" y="70" width="2406" height="140" fill="#f8fafc" stroke="#d0d5dd"/>
+<rect x="20" y="70" width="150" height="140" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="128.8">Equipe de campo</tspan><tspan x="95.0" y="144.4">(painel web</tspan><tspan x="95.0" y="160.0">ou voz)</tspan></text>
+<rect x="20" y="210" width="2406" height="160" fill="#eef2f6" stroke="#d0d5dd"/>
+<rect x="20" y="210" width="150" height="160" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="286.6">Robô RPA + IA</tspan><tspan x="95.0" y="302.2">(este projeto)</tspan></text>
+<rect x="20" y="370" width="2406" height="140" fill="#f8fafc" stroke="#d0d5dd"/>
+<rect x="20" y="370" width="150" height="140" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="436.6">Supervisor</tspan><tspan x="95.0" y="452.2">(aprovação humana)</tspan></text>
+<rect x="20" y="510" width="2406" height="120" fill="#eef2f6" stroke="#d0d5dd"/>
+<rect x="20" y="510" width="150" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="566.6">Engenharia</tspan><tspan x="95.0" y="582.2">(só pela alçada)</tspan></text>
+<rect x="20" y="630" width="2406" height="130" fill="#f8fafc" stroke="#d0d5dd"/>
+<rect x="20" y="630" width="150" height="130" fill="#ffffff" stroke="#d0d5dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d2939" text-anchor="middle"><tspan x="95.0" y="691.6">Solicitante</tspan><tspan x="95.0" y="707.2">e CCO</tspan></text>
+<path d="M 286.0 140.0 L 364.0 140.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 512.0 140.0 L 524.0 140.0 L 524.0 290.0 L 536.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 684.0 290.0 L 708.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 856.0 290.0 L 880.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1028.0 290.0 L 1092.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1126.0 256.0 L 1126.0 173.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="start" x="1134.0" y="214.5">não</text>
+<path d="M 1052.0 140.0 L 610.0 140.0 L 610.0 257.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="831.0" y="131.0">reenvia</text>
+<path d="M 1160.0 290.0 L 1224.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="1192.0" y="281.0">sim</text>
+<path d="M 1372.0 290.0 L 1384.0 290.0 L 1384.0 440.0 L 1396.0 440.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1544.0 440.0 L 1608.0 440.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 1642.0 406.0 L 1642.0 173.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="start" x="1650.0" y="289.5">não: devolve com motivo</text>
+<path d="M 1676.0 440.0 L 1780.0 440.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="1728.0" y="431.0">sim</text>
+<path d="M 1848.0 440.0 L 1986.0 440.0 L 1986.0 537.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="middle" x="1917.0" y="431.0">sim</text>
+<path d="M 1814.0 406.0 L 1814.0 290.0 L 2084.0 290.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="600" fill="#93370d" paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" text-anchor="start" x="1822.0" y="348.0">não</text>
+<path d="M 2060.0 570.0 L 2158.0 570.0 L 2158.0 323.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<path d="M 2232.0 290.0 L 2271.0 290.0 L 2271.0 695.0 L 2310.0 695.0" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#seta)"/>
+<circle cx="266.0" cy="140.0" r="18" fill="#fff" stroke="#12b76a" stroke-width="2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#667085" text-anchor="middle"><tspan x="266.0" y="182.0">Termina o serviço</tspan></text>
+<rect x="364.0" y="107.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="438.0" y="129.4">Envia ficha (PDF ou</tspan><tspan x="438.0" y="144.1">foto) + fotos antes</tspan><tspan x="438.0" y="158.9">e depois</tspan></text>
+<rect x="536.0" y="257.0" width="148" height="66" rx="10" fill="#f0f9ff" stroke="#0b6bcb" stroke-width="1.4"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="610.0" y="279.4">Valida protocolo:</tspan><tspan x="610.0" y="294.1">existe, está aberto,</tspan><tspan x="610.0" y="308.9">sem baixa em curso</tspan></text>
+<circle cx="538.0" cy="255.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="538.0" y="258.9">1</tspan></text>
+<rect x="708.0" y="257.0" width="148" height="66" rx="10" fill="#eef4ff" stroke="#3e63dd" stroke-width="2"/>
+<rect x="826.0" y="248.0" width="34" height="18" rx="9" fill="#3e63dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="843.0" y="260.7">IA</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="782.0" y="279.4">Lê a ficha e compara</tspan><tspan x="782.0" y="294.1">as fotos antes/depois</tspan><tspan x="782.0" y="308.9">(saída estruturada)</tspan></text>
+<circle cx="710.0" cy="255.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="710.0" y="258.9">2</tspan></text>
+<rect x="880.0" y="257.0" width="148" height="66" rx="10" fill="#f0f9ff" stroke="#0b6bcb" stroke-width="1.4"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="954.0" y="279.4">11 verificações +</tspan><tspan x="954.0" y="294.1">custo + alçada</tspan><tspan x="954.0" y="308.9">(config/campo.yaml)</tspan></text>
+<circle cx="882.0" cy="255.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="882.0" y="258.9">3</tspan></text>
+<polygon points="1126.0,256.0 1160.0,290.0 1126.0,324.0 1092.0,290.0" fill="#fffbeb" stroke="#b54708" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#93370d" text-anchor="middle"><tspan x="1126.0" y="340.8">Foto DEPOIS e</tspan><tspan x="1126.0" y="355.2">ficha ou relato?</tspan></text>
+<rect x="1052.0" y="107.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1126.0" y="129.4">Recebe pedido da</tspan><tspan x="1126.0" y="144.1">evidência que falta</tspan><tspan x="1126.0" y="158.9">(exceção)</tspan></text>
+<rect x="1224.0" y="257.0" width="148" height="66" rx="10" fill="#eef4ff" stroke="#3e63dd" stroke-width="2"/>
+<rect x="1342.0" y="248.0" width="34" height="18" rx="9" fill="#3e63dd"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle"><tspan x="1359.0" y="260.7">IA</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1298.0" y="279.4">Escreve relatório</tspan><tspan x="1298.0" y="294.1">técnico e mensagem</tspan><tspan x="1298.0" y="308.9">ao solicitante</tspan></text>
+<circle cx="1226.0" cy="255.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="1226.0" y="258.9">4</tspan></text>
+<rect x="1396.0" y="407.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1470.0" y="429.4">Revisa no painel,</tspan><tspan x="1470.0" y="444.1">edita o texto e</tspan><tspan x="1470.0" y="458.9">justifica alertas</tspan></text>
+<circle cx="1398.0" cy="405.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="1398.0" y="408.9">5</tspan></text>
+<polygon points="1642.0,406.0 1676.0,440.0 1642.0,474.0 1608.0,440.0" fill="#fffbeb" stroke="#b54708" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#93370d" text-anchor="middle"><tspan x="1642.0" y="498.0">Aprova?</tspan></text>
+<rect x="1568.0" y="107.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1642.0" y="129.4">Refaz o serviço e</tspan><tspan x="1642.0" y="144.1">reenvia a baixa</tspan><tspan x="1642.0" y="158.9">(nova análise)</tspan></text>
+<polygon points="1814.0,406.0 1848.0,440.0 1814.0,474.0 1780.0,440.0" fill="#fffbeb" stroke="#b54708" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#93370d" text-anchor="middle"><tspan x="1814.0" y="490.8">Alçada de</tspan><tspan x="1814.0" y="505.2">engenharia?</tspan></text>
+<rect x="1912.0" y="537.0" width="148" height="66" rx="10" fill="#ffffff" stroke="#98a2b3" stroke-width="1.2"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="1986.0" y="559.4">Segunda aprovação:</tspan><tspan x="1986.0" y="574.1">custo &gt; R$ 5 mil,</tspan><tspan x="1986.0" y="588.9">defensa ou interdição</tspan></text>
+<rect x="2084.0" y="257.0" width="148" height="66" rx="10" fill="#f0f9ff" stroke="#0b6bcb" stroke-width="1.4"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.8" font-weight="500" fill="#1d2939" text-anchor="middle"><tspan x="2158.0" y="279.4">Ação final: PDF,</tspan><tspan x="2158.0" y="294.1">solicitação CONCLUÍDA</tspan><tspan x="2158.0" y="308.9">e SLA medido</tspan></text>
+<circle cx="2086.0" cy="255.0" r="11" fill="#ecfdf3" stroke="#067647" stroke-width="1.6"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="2086.0" y="258.9">6</tspan></text>
+<circle cx="2330.0" cy="695.0" r="18" fill="#fff" stroke="#344054" stroke-width="4.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#667085" text-anchor="middle"><tspan x="2330.0" y="729.8">Recebem o</tspan><tspan x="2330.0" y="744.2">relatório em PDF</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#067647" text-anchor="start"><tspan x="24.0" y="798.7">Ganhos</tspan></text>
+<circle cx="36.0" cy="820" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="36.0" y="823.7">1</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="824.2">Entrada única e validada: protocolo errado, encerrado ou duplicado é recusado.</tspan></text>
+<circle cx="1229.0" cy="820" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="1229.0" y="823.7">2</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1247.0" y="824.2">A IA lê a ficha (PDF ou foto do papel) e as fotos: nada é redigitado.</tspan></text>
+<circle cx="36.0" cy="844" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="36.0" y="847.7">3</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="848.2">Regras sempre iguais: local, protocolo, resultado, SLA, segurança e alçada.</tspan></text>
+<circle cx="1229.0" cy="844" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="1229.0" y="847.7">4</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1247.0" y="848.2">A IA redige o relatório; a pessoa só revisa e corrige.</tspan></text>
+<circle cx="36.0" cy="868" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="36.0" y="871.7">5</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="54.0" y="872.2">Nada fecha sem aprovação humana; bloqueio só com justificativa escrita.</tspan></text>
+<circle cx="1229.0" cy="868" r="10" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#067647" text-anchor="middle"><tspan x="1229.0" y="871.7">6</tspan></text>
+<text font-family="Inter, 'Segoe UI', 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="400" fill="#1d2939" text-anchor="start"><tspan x="1247.0" y="872.2">Encerramento automático: PDF, SLA, solicitante e CCO avisados na hora.</tspan></text>
+</svg>
