@@ -7,6 +7,7 @@ from conftest import RAIZ, kit, leitura
 from fastapi.testclient import TestClient
 
 from motiva_rpa import agente_voz
+from motiva_rpa.ganho import calcular, executar
 from motiva_rpa.modelos import agora
 from motiva_rpa.web.app import criar_app_web
 
@@ -111,3 +112,16 @@ def test_ferramentas_de_voz_batem_com_as_funcoes():
     for f in agente_voz.FERRAMENTAS:
         parametros = set(inspect.signature(getattr(agente_voz, f["name"])).parameters)
         assert set(f["parameters"]["properties"]) <= parametros
+
+
+
+def test_estimativa_de_ganho(tmp_path):
+    import yaml
+
+    premissas = yaml.safe_load((RAIZ / "config" / "premissas_ganho.yaml").read_text(encoding="utf-8"))
+    r = calcular(premissas, segundos_robo=12)
+    assert r["min_manual"] == sum(e["manual"] for e in premissas["etapas"])
+    assert 0 < r["min_auto"] < r["min_manual"] and r["economia_mes"] > 0
+    _, destino = executar(destino=tmp_path / "ganho.md", segundos_robo=12)
+    texto = destino.read_text(encoding="utf-8")
+    assert "Tempo de pessoas por baixa" in texto and "12 s por baixa (medido)" in texto        

@@ -1,0 +1,71 @@
+# =====================================================================
+# Premissas da estimativa de ganho — Sprint 2 (baixa do atendimento)
+# ---------------------------------------------------------------------
+# PREMISSAS DO GRUPO, a validar com a Motiva. Mude os números e rode
+#   python main.py ganho
+# para recalcular docs/estimativa_ganho.md.
+# =====================================================================
+
+volume_baixas_mes: 1800        # 4 concessões x ~15 baixas/dia x 30 dias
+percentual_alcada_engenharia: 0.15  # baixas que também passam pela engenharia
+custo_hora:                    # R$ por hora, com encargos (premissa)
+  equipe: 45                   # encarregado de campo
+  supervisor: 85
+  administrativo: 40
+
+# Tempo de pessoas por baixa, em minutos.
+# A etapa da engenharia é igual nos dois cenários e fica de fora.
+etapas:
+  - nome: Preencher a ficha e transcrever no sistema
+    quem: equipe
+    manual: 12
+    automatizado: 3     # foto da ficha ou relato ao agente de voz
+    como: A IA lê a ficha (PDF ou foto do papel); ninguém digita.
+  - nome: Enviar e organizar as fotos
+    quem: administrativo
+    manual: 5
+    automatizado: 1
+    como: Upload no painel/app; o robô guarda e liga ao protocolo.
+  - nome: Conferir fotos x ficha x solicitação (protocolo, local, horário, SLA)
+    quem: supervisor
+    manual: 8
+    automatizado: 0
+    como: Regras automáticas (11 verificações) e IA comparando antes/depois.
+  - nome: Calcular custo e definir alçada
+    quem: supervisor
+    manual: 5
+    automatizado: 0
+    como: Regra de alçada com tabela de preços.
+  - nome: Escrever o relatório de atendimento
+    quem: supervisor
+    manual: 10
+    automatizado: 0
+    como: A IA escreve o relatório e a mensagem ao solicitante.
+  - nome: Revisar e aprovar
+    quem: supervisor
+    manual: 0           # no manual, a revisão acontece junto com a conferência
+    automatizado: 3
+    como: Painel com fotos, verificações e texto editável.
+  - nome: Encerrar no sistema, avisar solicitante e CCO
+    quem: administrativo
+    manual: 6
+    automatizado: 0
+    como: Ação final automática depois da aprovação.
+  - nome: Gerar e arquivar o relatório (PDF)
+    quem: administrativo
+    manual: 3
+    automatizado: 0
+    como: PDF gerado e anexado automaticamente.
+
+# Tempo entre o fim do serviço em campo e o encerramento da solicitação
+espera_encerramento_horas:
+  manual: 24          # fila de digitação e conferência (premissa)
+  automatizado: 2     # até o supervisor abrir a fila de aprovação
+
+# Custo da IA (gpt-4.1-mini: US$ 0,40 por 1M tokens de entrada e US$ 1,60 por 1M de saída)
+ia:
+  tokens_entrada_por_baixa: 9000   # ficha + 2 a 3 fotos em alta resolução + relatório
+  tokens_saida_por_baixa: 1500
+  preco_entrada_usd_por_milhao: 0.40
+  preco_saida_usd_por_milhao: 1.60
+  cotacao_dolar: 5.40
