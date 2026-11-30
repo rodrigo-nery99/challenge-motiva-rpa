@@ -86,13 +86,13 @@ Cenários de exemplo (em `amostras/campo/`, gerados por `amostras/campo/gerar_am
 
 ### Hoje (AS-IS)
 
-![Baixa do atendimento hoje](docs/baixa_as_is.png)
+![Baixa do atendimento hoje](docs/baixa_as_is.svg)
 
 > Premissa do grupo, a validar com a Motiva: ficha em papel, fotos no WhatsApp, redigitação, conferência "no olho", custo e alçada calculados à mão e relatório escrito por alguém do administrativo.
 
 ### Automatizado (TO-BE)
 
-![Baixa do atendimento automatizada](docs/baixa_to_be.png)
+![Baixa do atendimento automatizada](docs/baixa_to_be.svg)
 
 ### Estados de uma baixa
 
@@ -425,7 +425,7 @@ challenge-motiva-rpa/
 │   └── campo/                       # Sprint 2: kits A–E (ficha + fotos)
 ├── avaliacao/                       # Sprint 1: casos rotulados e relatórios
 ├── docs/
-│   ├── baixa_as_is.png · baixa_to_be.png        # Sprint 2
+│   ├── baixa_as_is.svg · baixa_to_be.svg        # Sprint 2
 │   ├── estimativa_ganho.md · roteiro_video_sprint2.md
 │   ├── sprint1.md · processo_as_is.png · processo_to_be.png · roteiro_video.md
 │   └── gerar_diagramas.py
