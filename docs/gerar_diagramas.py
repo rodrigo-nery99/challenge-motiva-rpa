@@ -279,6 +279,99 @@ LEGENDA_TOBE = [
     "Pessoas só tratam exceções; duplicatas no mesmo km são sinalizadas.",
 ]
 
+# ---------------------------------------------------------------------------
+# Sprint 2 — baixa do atendimento: AS-IS
+# ---------------------------------------------------------------------------
+RAIAS_BAIXA_ASIS = [("Equipe de campo", 130), ("Central /\nadministrativo", 130), ("Supervisor de\nconservação", 140),
+                    ("Engenharia", 120)]
+NOS_BAIXA_ASIS = [
+    No("ini", 0, 0, "inicio", "Termina o serviço\nna rodovia"),
+    No("preenche", 0, 1, "tarefa", "Preenche ficha em\npapel e fotografa\ncom o celular"),
+    No("manda", 0, 2, "tarefa", "Manda fotos no\nWhatsApp; entrega a\nficha no fim do turno", "1"),
+    No("digita", 1, 3, "tarefa", "Digita a ficha na\nplanilha de controle", "2"),
+    No("confere", 2, 4, "tarefa", "Confere fotos e\nficha no olho\n(quando consegue)", "3"),
+    No("ok", 2, 5, "decisao", "Serviço OK?"),
+    No("volta", 0, 5, "tarefa", "Volta ao local\n(motivo não fica\nregistrado)"),
+    No("custo", 2, 6, "tarefa", "Soma materiais e\nhoras à mão; decide\na alçada", "4"),
+    No("alcada", 2, 7, "decisao", "Precisa da\nengenharia?"),
+    No("eng", 3, 8, "tarefa", "Aprova por e-mail\nou WhatsApp\n(dias depois)", "5"),
+    No("relatorio", 1, 9, "tarefa", "Escreve relatório\nno Word e fecha\na planilha"),
+    No("avisa", 1, 10, "tarefa", "Avisa o solicitante\n(quando lembra)", "6"),
+    No("fim", 1, 11, "fim", "Encerrado"),
+]
+ARESTAS_BAIXA_ASIS = [
+    ("ini", "preenche"),
+    ("preenche", "manda"),
+    ("manda", "digita"),
+    ("digita", "confere"),
+    ("confere", "ok"),
+    ("ok", "volta", {"rotulo": "não", "rota": "vertical"}),
+    ("ok", "custo", {"rotulo": "sim"}),
+    ("custo", "alcada"),
+    ("alcada", "eng", {"rotulo": "sim", "rota": "hv", "saida": "dir", "entrada": "topo"}),
+    ("alcada", "relatorio", {"rotulo": "não", "rota": "vh", "saida": "topo", "entrada": "esq"}),
+    ("eng", "relatorio", {"rota": "hv", "saida": "dir", "entrada": "base"}),
+    ("relatorio", "avisa"),
+    ("avisa", "fim"),
+]
+LEGENDA_BAIXA_ASIS = [
+    "Fotos espalhadas no WhatsApp; a ficha em papel chega horas depois.",
+    "Redigitação da ficha: erro de protocolo, km e materiais.",
+    "Conferência sem critério: serviço parcial é encerrado como concluído.",
+    "Custo e alçada calculados à mão; engenharia esquecida ou acionada à toa.",
+    "Aprovação sem trilha: ninguém sabe quem aprovou nem por quê.",
+    "Relatório e aviso dependem de alguém lembrar; o SLA não é medido.",
+]
+
+# ---------------------------------------------------------------------------
+# Sprint 2 — baixa do atendimento: TO-BE
+# ---------------------------------------------------------------------------
+RAIAS_BAIXA_TOBE = [("Equipe de campo\n(painel web\nou voz)", 140), ("Robô RPA + IA\n(este projeto)", 160),
+                    ("Supervisor\n(aprovação humana)", 140), ("Engenharia\n(só pela alçada)", 120),
+                    ("Solicitante\ne CCO", 130)]
+NOS_BAIXA_TOBE = [
+    No("ini", 0, 0, "inicio", "Termina o serviço"),
+    No("envia", 0, 1, "tarefa", "Envia ficha (PDF ou\nfoto) + fotos antes\ne depois"),
+    No("valida", 1, 2, "robo", "Valida protocolo:\nexiste, está aberto,\nsem baixa em curso", "1"),
+    No("le", 1, 3, "ia", "Lê a ficha e compara\nas fotos antes/depois\n(saída estruturada)", "2"),
+    No("regras", 1, 4, "robo", "11 verificações +\ncusto + alçada\n(config/campo.yaml)", "3"),
+    No("evid", 1, 5, "decisao", "Foto DEPOIS e\nficha ou relato?"),
+    No("pedido", 0, 5, "tarefa", "Recebe pedido da\nevidência que falta\n(exceção)"),
+    No("texto", 1, 6, "ia", "Escreve relatório\ntécnico e mensagem\nao solicitante", "4"),
+    No("sup", 2, 7, "tarefa", "Revisa no painel,\nedita o texto e\njustifica alertas", "5"),
+    No("aprova", 2, 8, "decisao", "Aprova?"),
+    No("devolvido", 0, 8, "tarefa", "Refaz o serviço e\nreenvia a baixa\n(nova análise)"),
+    No("alcada", 2, 9, "decisao", "Alçada de\nengenharia?"),
+    No("eng", 3, 10, "tarefa", "Segunda aprovação:\ncusto > R$ 5 mil,\ndefensa ou interdição"),
+    No("acao", 1, 11, "robo", "Ação final: PDF,\nsolicitação CONCLUÍDA\ne SLA medido", "6"),
+    No("fim", 4, 12, "fim", "Recebem o\nrelatório em PDF"),
+]
+ARESTAS_BAIXA_TOBE = [
+    ("ini", "envia"),
+    ("envia", "valida"),
+    ("valida", "le"),
+    ("le", "regras"),
+    ("regras", "evid"),
+    ("evid", "pedido", {"rotulo": "não", "rota": "vertical"}),
+    ("pedido", "valida", {"rotulo": "reenvia", "rota": "hv", "saida": "esq", "entrada": "topo"}),
+    ("evid", "texto", {"rotulo": "sim"}),
+    ("texto", "sup"),
+    ("sup", "aprova"),
+    ("aprova", "devolvido", {"rotulo": "não: devolve com motivo", "rota": "vertical"}),
+    ("aprova", "alcada", {"rotulo": "sim"}),
+    ("alcada", "eng", {"rotulo": "sim", "rota": "hv", "saida": "dir", "entrada": "topo"}),
+    ("alcada", "acao", {"rotulo": "não", "rota": "vh", "saida": "topo", "entrada": "esq"}),
+    ("eng", "acao", {"rota": "hv", "saida": "dir", "entrada": "base"}),
+    ("acao", "fim"),
+]
+LEGENDA_BAIXA_TOBE = [
+    "Entrada única e validada: protocolo errado, encerrado ou duplicado é recusado.",
+    "A IA lê a ficha (PDF ou foto do papel) e as fotos: nada é redigitado.",
+    "Regras sempre iguais: local, protocolo, resultado, SLA, segurança e alçada.",
+    "A IA redige o relatório; a pessoa só revisa e corrige.",
+    "Nada fecha sem aprovação humana; bloqueio só com justificativa escrita.",
+    "Encerramento automático: PDF, SLA, solicitante e CCO avisados na hora.",
+]
 
 def exportar_png(*svgs: Path) -> None:
     """Opcional: gera PNG (2x) com o Chromium do Playwright, se estiver instalado."""
@@ -317,8 +410,17 @@ def main() -> None:
                  "Robô em Python + OpenAI. Números em verde: ganhos. O agente de voz (próximas sprints) usa as mesmas funções.",
                  RAIAS_TOBE, NOS_TOBE, ARESTAS_TOBE, "Ganhos", LEGENDA_TOBE, "ganho", 12,
                  PASTA / "processo_to_be.svg")
-    print(f"Gerados: {a.name}, {b.name}")
-    exportar_png(a, b)
+    c = desenhar("Sprint 2 — baixa do atendimento hoje (AS-IS)",
+                 "Premissa do grupo, a validar com a Motiva. Números em vermelho: pontos de dor.",
+                 RAIAS_BAIXA_ASIS, NOS_BAIXA_ASIS, ARESTAS_BAIXA_ASIS, "Pontos de dor", LEGENDA_BAIXA_ASIS, "dor", 12,
+                 PASTA / "baixa_as_is.svg")
+    d = desenhar("Sprint 2 — baixa do atendimento automatizada (TO-BE)",
+                 "Python + OpenAI (visão). A IA lê e escreve; as regras decidem a alçada; só uma pessoa aprova o encerramento. "
+                 "Números em verde: ganhos.",
+                 RAIAS_BAIXA_TOBE, NOS_BAIXA_TOBE, ARESTAS_BAIXA_TOBE, "Ganhos", LEGENDA_BAIXA_TOBE, "ganho", 13,
+                 PASTA / "baixa_to_be.svg")
+    print(f"Gerados: {a.name}, {b.name}, {c.name}, {d.name}")
+    exportar_png(a, b, c, d)
 
 
 if __name__ == "__main__":
