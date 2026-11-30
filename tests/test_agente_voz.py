@@ -83,7 +83,9 @@ def test_definicoes_das_ferramentas_batem_com_as_funcoes():
         assert set(ferramenta["parameters"].get("required", [])) <= parametros
     nomes = [f["function"]["name"] for f in agente_voz.ferramentas_chat_completions()]
     assert nomes == ["registrar_solicitacao_conservacao", "consultar_solicitacao",
-                     "consultar_pendencias_trecho", "complementar_solicitacao"]
+                     "consultar_pendencias_trecho", "complementar_solicitacao",
+                     # Sprint 2 — baixa do atendimento
+                     "registrar_baixa_campo", "consultar_baixa", "listar_baixas_pendentes", "decidir_baixa"]
 
 
 def test_api_http(criar_pipeline):

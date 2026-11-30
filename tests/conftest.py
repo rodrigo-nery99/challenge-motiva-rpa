@@ -52,6 +52,7 @@ def config(tmp_path) -> Config:
         cadastro_trechos=RAIZ / "dados" / "trechos_motiva.csv",
         matriz_roteamento=RAIZ / "config" / "roteamento.yaml",
         arquivo_prompt=RAIZ / "prompts" / "sistema_conservacao.md",
+        pasta_atendimentos=tmp_path / "dados" / "atendimentos",        
     )
 
 
@@ -75,3 +76,80 @@ def emails_gerados(config):
         return [a for a in arquivos if tipo is None or a.stem.endswith(tipo)]
 
     return _lista
+
+
+
+# ---------------------------------------------------------------------------
+# Sprint 2 — baixa do atendimento de campo
+# ---------------------------------------------------------------------------
+from motiva_rpa.ia_campo import IACampoRegras, MotorCampo  # noqa: E402
+from motiva_rpa.modelos_campo import AnaliseFoto, LeituraAtendimento, MaterialUsado, RelatorioAtendimento  # noqa: E402
+
+AMOSTRAS_CAMPO = RAIZ / "amostras" / "campo"
+
+
+def leitura(**alteracoes) -> LeituraAtendimento:
+    """Leitura de ficha + fotos "perfeita" para o protocolo CNS-AAAA-000001 em SP-280 km 45,3."""
+    base = dict(
+        protocolo_ficha=None, equipe="Turma 1", encarregado="João", assinatura_presente=True,
+        data_atendimento=None, hora_chegada="08:00", hora_saida="09:00", rodovia="SP-280", km=45.3,
+        sentido="Interior", servico_executado="Tapa-buraco com CBUQ", categoria_servico="PAVIMENTO",
+        materiais=[MaterialUsado(codigo="MASSA_ASFALTICA_T", descricao="CBUQ", quantidade=0.8, unidade="t")],
+        interdicao_faixa=True, horas_interdicao=1.0, sinalizacao_obra=True, servico_declarado_concluido=True,
+        pendencias=None, justificativa_atraso=None, observacoes=None,
+        fotos=[
+            AnaliseFoto(indice=1, tipo="ANTES", descricao="buraco", problema_visivel=True, sinalizacao_obra_visivel=True,
+                        carimbo_data_hora=None, carimbo_local=None),
+            AnaliseFoto(indice=2, tipo="DEPOIS", descricao="remendo", problema_visivel=False, sinalizacao_obra_visivel=True,
+                        carimbo_data_hora=None, carimbo_local=None),
+        ],
+        resultado_servico="CONCLUIDO", justificativa_resultado="Remendo cobre o buraco.", confianca_leitura=0.95,
+    )
+    base.update(alteracoes)
+    return LeituraAtendimento(**base)
+
+
+def relatorio_falso() -> RelatorioAtendimento:
+    return RelatorioAtendimento(titulo="Atendimento", relatorio_tecnico="Relatório técnico gerado.",
+                                mensagem_solicitante="O buraco foi tapado.", resumo_voz="Serviço concluído.",
+                                pontos_atencao=[])
+
+
+class IACampoFalsa:
+    """IA de campo de teste: devolve a leitura configurada e guarda o que recebeu."""
+
+    nome = "openai:falsa"
+
+    def __init__(self, resposta: LeituraAtendimento | None = None, erro: Exception | None = None):
+        self.resposta = resposta
+        self.erro = erro
+        self.chamadas = []
+
+    def ler(self, s, ficha, fotos, relato):
+        self.chamadas.append((s, ficha, fotos, relato))
+        if self.erro:
+            raise self.erro
+        return self.resposta or leitura(protocolo_ficha=s.protocolo)
+
+    def escrever_relatorio(self, contexto):
+        return relatorio_falso()
+
+
+@pytest.fixture
+def campo(config, criar_pipeline):
+    """Cria uma solicitação ENCAMINHADA (SP-280 km 45,3, PAVIMENTO, prazo em 72 h) e devolve (fluxo, ia, protocolo)."""
+    from motiva_rpa.fluxo_campo import FluxoCampo
+    from motiva_rpa.modelos import Entrada
+
+    p = criar_pipeline(IAFalsa(analise(solicitante_email="usuario@exemplo.example")))
+    r = p.processar(Entrada(canal="email", origem_ref="msg-campo", texto="Buraco na Castello km 45+300",
+                            remetente_email="usuario@exemplo.example"))
+    ia = IACampoFalsa()
+    fluxo = FluxoCampo(p, motor=MotorCampo(ia, IACampoRegras()))
+    return fluxo, ia, r.protocolo
+
+
+def kit(nome: str = "A_buraco_bandeirantes_ok"):
+    pasta = AMOSTRAS_CAMPO / nome
+    ficha = next(p for p in sorted(pasta.glob("ficha*")))
+    return ficha, [(pasta / "foto_antes.jpg", "ANTES"), (pasta / "foto_depois.jpg", "DEPOIS")]
