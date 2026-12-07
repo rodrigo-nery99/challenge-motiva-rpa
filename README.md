@@ -76,15 +76,9 @@ Cenários de exemplo (em `amostras/campo/`, gerados por `amostras/campo/gerar_am
 | **Aprovação humana antes da ação final** | Nada é encerrado sem a decisão de um aprovador cadastrado. Justificativa obrigatória quando a regra pede; bloqueio só com "forçar" + justificativa; o texto da IA pode ser editado antes de aprovar. | `FluxoCampo.decidir` em `fluxo_campo.py`, `web/templates/detalhe.html` |
 | **Fluxo disparável pelo agente ou pela interface** | **Os dois**: painel web (enviar baixa, aprovar, devolver) e 4 funções novas do agente de voz (registrar baixa, consultar, listar pendentes, decidir). Também pela linha de comando. | `src/motiva_rpa/web/`, `src/motiva_rpa/agente_voz.py`, `src/motiva_rpa/cli_campo.py` |
 | Repositório **em Python** | Todo o projeto é Python (FastAPI + Jinja2 para as páginas do painel). | `src/motiva_rpa/` |
-<<<<<<< HEAD
 | **Desenho do fluxo** | AS-IS e TO-BE em raias. | `docs/baixa_as_is.svg`, `docs/baixa_to_be.svg` |
 | **Estimativa de ganho** | 49 → 7 min de pessoas por baixa (−86%), ~R$ 78 mil/mês nas premissas do grupo; recalculável. | `docs/estimativa_ganho.md`, `config/premissas_ganho.yaml`, `python main.py ganho` |
-| **Vídeo** | Roteiro cena a cena. |
-=======
-| **Desenho do fluxo** | AS-IS e TO-BE em raias. | `docs/baixa_as_is.png`, `docs/baixa_to_be.png` |
-| **Estimativa de ganho** | 49 → 7 min de pessoas por baixa (−86%), ~R$ 78 mil/mês nas premissas do grupo; recalculável. | `docs/estimativa_ganho.md`, `config/premissas_ganho.yaml`, `python main.py ganho` |
 | **Vídeo** | Roteiro cena a cena. | `docs/roteiro_video_sprint2.md` |
->>>>>>> de3258ce9d2d02175ef9e296a88ea8654f6cc1d2
 
 ---
 
@@ -432,13 +426,8 @@ challenge-motiva-rpa/
 ├── avaliacao/                       # Sprint 1: casos rotulados e relatórios
 ├── docs/
 │   ├── baixa_as_is.svg · baixa_to_be.svg        # Sprint 2
-<<<<<<< HEAD
-│   ├── estimativa_ganho.md 
-│   ├── sprint1.md · processo_as_is.png · processo_to_be.png
-=======
 │   ├── estimativa_ganho.md · roteiro_video_sprint2.md
 │   ├── sprint1.md · processo_as_is.png · processo_to_be.png · roteiro_video.md
->>>>>>> de3258ce9d2d02175ef9e296a88ea8654f6cc1d2
 │   └── gerar_diagramas.py
 └── tests/                           # pytest (90 testes)
 ```
